@@ -53,7 +53,7 @@ variable "databricks_profile" {
 }
 
 variable "databricks_iac_sp_name" {
-  description = "Nombre del service principal con el que corre Terraform (ver bootstrap/databricks-iac-sp.sh)."
+  description = "Nombre del service principal con el que corre Terraform (lo crea setup/training/04_databricks_session.sh)."
   type        = string
   default     = "smartestate-databricks"
 }

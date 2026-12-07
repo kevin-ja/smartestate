@@ -32,6 +32,24 @@
         "iam:UpdateOpenIDConnectProviderThumbprint"
       ],
       "Resource": "arn:aws:iam::ACCOUNT_ID:oidc-provider/token.actions.githubusercontent.com"
+    },
+    {
+      "Sid": "DescripcionDeRoles",
+      "Effect": "Allow",
+      "Action": "iam:UpdateRoleDescription",
+      "Resource": "arn:aws:iam::ACCOUNT_ID:role/smartestate-*"
+    },
+    {
+      "Sid": "SsmMisSesiones",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:ResumeSession",
+        "ssm:TerminateSession"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": { "ssm:resourceTag/aws:ssmmessages:session-id": "${aws:userid}" }
+      }
     }
   ]
 }

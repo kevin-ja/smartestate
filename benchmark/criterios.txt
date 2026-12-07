@@ -1,0 +1,93 @@
+Informe Ejecutivo: Guía Práctica para la Selección y Recomendación Manual de Propiedades Similares
+
+La selección de propiedades comparables constituye el pilar fundamental del análisis de mercado y la asesoría inmobiliaria. En la práctica diaria, los especialistas se enfrentan a una sobrecarga de información que frecuentemente deriva en sesgos cognitivos, tales como el efecto de anclaje, donde el evaluador se deja influenciar excesivamente por un precio inicial arbitrario, o el sesgo de confirmación, mediante el cual se seleccionan inmuebles únicamente para justificar una estimación preconcebida. Para contrarrestar estas vulnerabilidades sin recurrir a algoritmos complejos, la práctica internacional avalada por instituciones como la Royal Institution of Chartered Surveyors (RICS) y el International Valuation Standards Council (IVSC), sugiere el uso de heurísticas estructuradas.
+
+Este informe desarrolla un marco de trabajo manual fundamentado en la teoría heurística de "Eliminación por Aspectos" (EBA), un modelo de toma de decisiones que simplifica la selección descartando opciones que no cumplen con umbrales mínimos en atributos secuenciales. El objetivo es proporcionar a los especialistas una herramienta que permita identificar un grupo definitivo de cinco a diez propiedades candidatas de forma rápida, coherente y defendible ante clientes e inversores, diferenciando claramente los estándares de la industria de las recomendaciones operativas propuestas en este documento.
+
+Criterios de Similitud: Esenciales frente a Complementarios
+
+Para evitar la parálisis por análisis y mitigar la subjetividad, el especialista debe clasificar estrictamente los criterios de evaluación en dos niveles operativos. Los criterios esenciales actúan como filtros excluyentes, dictaminando que si una propiedad candidata no cumple con un parámetro de tolerancia predefinido, debe ser descartada inmediatamente del conjunto de comparables. Por otro lado, los criterios complementarios se utilizan en una etapa posterior para desempatar, refinar la selección y realizar ajustes cualitativos basados en la experiencia del asesor.
+
+La siguiente tabla sintetiza los factores más importantes para la comparación, diferenciando las prácticas respaldadas por normativas internacionales y nacionales, como el Reglamento Nacional de Tasaciones (RNT), de las adaptaciones prácticas propuestas por este informe para agilizar el trabajo manual.
+
+Criterio de Comparación
+Naturaleza del Filtro
+Aplicación Práctica y Reglas de Tolerancia
+Respaldo Normativo vs. Recomendación Práctica
+
+Ubicación y Entorno
+Esencial
+Limitar la búsqueda al mismo micro-barrio o un radio máximo de 0.5 a 1 km en zonas urbanas, asegurando homogeneidad socioeconómica.
+Estándar (RICS/IVS): La similitud geográfica es prioritaria. Recomendación: Expandir hasta 3 km solo en zonas rurales o de baja liquidez.
+
+Uso y Zonificación
+Esencial
+Rechazar inmuebles con usos legales incompatibles (ej. residencial vs. comercial), ya que operan bajo dinámicas de demanda distintas.
+Estándar (RNT/IVS): El mayor y mejor uso del suelo es un condicionante legal estricto.
+
+Área y Dimensiones
+Esencial
+Establecer una tolerancia estricta de ±15% a ±20% respecto al área techada o superficie útil de la propiedad de referencia.
+Recomendación: Utilizar este umbral porcentual como atajo heurístico manual para evitar la distorsión del valor por metro cuadrado.
+
+Temporalidad
+Esencial
+Priorizar transacciones cerradas o listados activos de los últimos 3 a 6 meses para reflejar las condiciones actuales del mercado.
+Estándar (RICS): Jerarquía de la evidencia; la proximidad a la fecha de evaluación es crítica.
+
+Antigüedad y Conservación
+Complementario
+Clasificar cualitativamente (ej. muy bueno, bueno, regular, malo) basándose en la edad efectiva y el mantenimiento estructural.
+Estándar (RNT): Uso de tablas de depreciación y factores de homologación por estado físico.
+
+Distribución Física
+Complementario
+Igualar el conteo de habitaciones, baños y plazas de estacionamiento para determinar la equivalencia funcional del inmueble.
+Recomendación: Utilizar la distribución como criterio principal de desempate en mercados residenciales densos.
+
+Servicios y Amenidades
+Complementario
+Considerar áreas comunes, seguridad, vistas panorámicas o acceso a vías principales como factores de prima o descuento cualitativo.
+Recomendación: Aplicar ajuste de "bracketing" (horquillado) cualitativo sin cálculos matemáticos complejos.
+
+Diferencias Relevantes por Categoría Inmobiliaria
+
+Asumir que todos los tipos de inmuebles deben evaluarse bajo los mismos parámetros constituye un error metodológico que compromete la viabilidad de la recomendación. Las variables de homologación y los filtros heurísticos deben calibrarse según el uso principal del activo, ya que los compradores de viviendas valoran factores emocionales y de habitabilidad, mientras que los inversores comerciales e industriales se rigen por la eficiencia operativa y la rentabilidad.
+
+La tabla a continuación desglosa las variables críticas que impactan de manera práctica en la recomendación según la categoría del inmueble.
+
+Categoría Inmobiliaria
+Variable Crítica de Comparación
+Impacto Práctico en la Selección Manual
+
+Casas y Departamentos
+Habitabilidad y distribución
+El peso recae en el número de dormitorios, baños y la calidad de la zona comunitaria. Las vistas y la privacidad justifican ajustes cualitativos importantes en el valor final.
+
+Oficinas y Locales
+Área Rentable (GLA) y visibilidad
+Es imperativo utilizar estándares de medición consistentes (como BOMA) para diferenciar el área útil del área común. El tráfico peatonal y la versatilidad del espacio dictan la comparabilidad.
+
+Naves Industriales
+Especificaciones logísticas
+Los filtros esenciales cambian radicalmente: se exige comparar la altura libre mínima (ej. 6 a 8 metros), la capacidad de carga del piso, el número de andenes de carga y el radio de maniobra.
+
+Guía de Evaluación Manual: El Procedimiento de Selección
+
+Para seleccionar las cinco a diez propiedades más similares de manera estructurada, se propone un procedimiento manual basado en la Eliminación por Aspectos. Este método guía al especialista a través de una serie de fases secuenciales, priorizando la utilidad práctica y garantizando la alineación con la jerarquía de evidencia de RICS.
+
+Fase de Filtrado Perimetral
+
+El proceso comienza con la recolección de un universo inicial de propiedades candidatas. El especialista debe extraer de múltiples bases de datos todas las propiedades activas, en contrato y vendidas recientemente (últimos tres a seis meses) dentro de un radio geográfico idéntico al del sujeto de referencia. Esta fase no discrimina por características físicas, sino que establece el límite espacio-temporal del mercado objetivo, anclando la búsqueda en transacciones reales para evitar el sesgo de optimismo presente en los precios de lista activos.
+
+Fase de Eliminación por Reglas Duras
+
+Una vez delimitado el mercado base, el especialista aplica los criterios esenciales para reducir drásticamente la muestra. Utilizando la técnica heurística de descarte, se elimina manualmente cualquier propiedad que difiera en su tipología legal y funcional. Inmediatamente después, se aplica la regla de tolerancia del ±20% sobre el área techada o rentable. Las propiedades que superen o no alcancen este margen son excluidas sin mayor análisis, independientemente de sus acabados. Este paso asegura que solo los sustitutos verdaderos avancen en el embudo de decisión, mitigando la tentación de forzar comparables dispares para alcanzar un valor predeterminado.
+
+Fase de Homologación Cualitativa
+
+Con un grupo reducido y manejable de propiedades, el especialista procede a evaluar los criterios complementarios. En lugar de ejecutar cálculos matemáticos de regresión o aplicar fórmulas de depreciación complejas, se propone emplear la técnica de horquillado cualitativo (qualitative bracketing). El especialista clasifica la conservación, distribución y amenidades de cada comparable respecto a la propiedad de referencia utilizando categorías simples: "Inferior", "Similar" o "Superior". Esta práctica permite justificar ajustes de valor de manera intuitiva y transparente para el cliente, asumiendo que las propiedades marcadamente superiores requerirán descuentos y las inferiores ameritarán primas para igualarse al sujeto.
+
+Fase de Reconciliación y Selección del Top
+
+La etapa final consiste en seleccionar las cinco a diez propiedades que requirieron la menor cantidad de ajustes cualitativos, es decir, aquellas etiquetadas predominantemente como "Similares" en múltiples dimensiones. Para dotar de robustez a la recomendación, la muestra definitiva debe ensamblarse respetando la jerarquía de la evidencia inmobiliaria: se deben priorizar al menos tres a cuatro transacciones cerradas, ya que representan la voluntad real de pago del mercado, complementándolas con dos a tres propiedades activas que ofrezcan contexto sobre el comportamiento de la competencia actual. Este balance garantiza que la recomendación sea una herramienta de asesoría fundamentada, resistente al escrutinio y libre de sofisticaciones técnicas innecesarias.

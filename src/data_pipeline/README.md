@@ -1,16 +1,23 @@
 
 # 1. Ingesta
 
-Convierte los CSV de origen en una tabla de negocio: `raw → bronze → silver → gold`.
-Corre en Databricks; los datos viven en S3. Diseño completo en `new_arch.md` §3.
+Es T1, el data pipeline del entrenamiento: convierte los CSV de origen en el feature store offline
+(`smartestate.feature_store_offline.spots_fs_offline`). Corre en Databricks; los datos viven en S3.
+Diseño completo en `docs/entrenamiento.md` §4.
 
-| Etapa | Módulo | Lee | Escribe | Estado |
-|---|---|---|---|---|
-| 0 · Ingesta | `ingestion.py` | `raw/` | `bronze` | ✅ corrida 2026-09-26; job en el bundle |
-| 2 · Limpieza | `cleaning.py` | `bronze` | `silver` | ✅ corrida 2026-09-29; task del job |
-| 3 · Preprocesamiento | `preprocessing.py` | `silver` | `gold` | ✅ corrida 2026-09-29; task del job |
+**Sin tablas intermedias** (`docs/entrenamiento.md` §4.2): `bronze`, `silver` y `gold` son nombres de DataFrames en
+memoria dentro de una sola task, no tablas. Unity Catalog solo tiene el schema `feature_store_offline`
+(`infra/uc/`). Lo único que se escribe es la cuarentena y el feature store offline.
 
-`storage.py` es el único que escribe en las capas: cada etapa lo importa, ninguna importa a otra.
+| Etapa | Módulo | Entra | Sale (en memoria) |
+|---|---|---|---|
+| 0 · Ingesta | `ingestion.py` | `raw/` | `bronze` + cuarentena |
+| 2 · Limpieza | `cleaning.py` | `bronze` | `silver` |
+| 3 · Preprocesamiento | `preprocessing.py` | `silver` | `gold` |
+| 4 · Feature engineering | `feature_engineering.py` | `gold` | features |
+
+`pipeline.py` encadena las etapas; `storage.py` hace las dos escrituras al final, después de todas las
+validaciones: si algo aborta, no se escribe nada.
 
 `contract/` guarda el contrato de datos:
 
@@ -20,38 +27,39 @@ Corre en Databricks; los datos viven en S3. Diseño completo en `new_arch.md` §
 | `rules.py` | Reglas de validación: clave, cuarentena, umbrales de aviso, dominios de `gold` |
 | `null_baseline.json` | D8: tasa de nulos esperada por `sector × columna`, calculada sobre `data/` |
 
-**Correr la ingesta como job** (Asset Bundle en `bundles/data/`):
+**Correr T1 como job** (Asset Bundle en `bundles/data/`, job `smartestate_train`):
 
 ```bash
-# Una vez por workspace nuevo: actualizar SMARTESTATE_WORKSPACE_HOST en .env y loguearse
-databricks auth login --host <SMARTESTATE_WORKSPACE_HOST> --profile smartestate-dev
-
+# El workspace y el login de smartestate-dev los deja make training-create (pasos 08 y 12)
 bash scripts/bundle.sh data validate
 bash scripts/bundle.sh data deploy -t dev
 bash scripts/bundle.sh data run data_pipeline -t dev --params ingest_date=2026-09-26
 ```
 
-- El job corre ingesta → limpieza (task `cleaning`) → preprocesamiento (task `preprocessing`).
-  Una sola etapa: `bash scripts/bundle.sh data run data_pipeline -t dev --only preprocessing`.
-- Corre como el SP `smartestate-jobs`, en un job cluster con la policy `smartestate-jobs`.
+- El job corre `unit_tests` → `data_pipeline` (T1) → `modeling` (T2) → `validate_fs` → `materialization` (T3).
+- Corre como el SP `smartestate-jobs`, en un job cluster con la policy `smartestate-jobs`
+  (1 nodo `r5d.xlarge`, con el instance profile de DynamoDB).
+- En producción lo despliega y lanza el workflow Training desde `main` (`docs/entrenamiento.md` §5.4).
 - `ingest_date` toma por defecto la fecha del run; `--params` la fija para reprocesar.
-- `scripts/bundle.sh` carga `.env` solo para ese proceso y fija el perfil `smartestate-dev`: sin él,
-  el CLI usaría el `default_profile`, que es el SP de IaC (admin de cuenta).
+- `scripts/bundle.sh` toma la URL del workspace y el SP de los jobs de `terraform output`, y el bucket de
+  `AWS_ACCOUNT_ID` en `.env`, solo para ese proceso. Fija el perfil `smartestate-dev`: sin él, el CLI usaría el
+  `default_profile`, que es el SP de IaC (admin de cuenta).
 
-**Correr la ingesta desde un notebook** (desarrollo, en la Git folder):
+**Correr la ingesta desde un notebook** (desarrollo, en la Git folder; no escribe nada):
 
 ```python
 from src.data_pipeline import ingestion
-raw_root = "<SMARTESTATE_RAW_ROOT de .env>"
-ingestion.run(spark, raw_root, "2026-09-26",
-              "smartestate.bronze.spots", "smartestate.bronze.spots_quarantine")
+from src.data_pipeline.contract.schema import RAW_ATTRIBUTES_COLUMNS, RAW_SPOTS_COLUMNS
+folder = "s3://smartestate-lake-<cuenta>/raw/ingest_date=2026-09-26"
+ingested = ingestion.transform(ingestion.extract(spark, f"{folder}/data.csv", RAW_SPOTS_COLUMNS),
+                               ingestion.extract(spark, f"{folder}/data_at.csv", RAW_ATTRIBUTES_COLUMNS))
 ```
 
 ---
 
 ## Etapa 0 · Ingesta
 
-Lee los dos CSV, los tipa, los une, los valida y los deja en `bronze`. **No corrige valores**: eso es limpieza.
+Lee los dos CSV, los tipa, los une, los valida y los deja en `bronze` (en memoria). **No corrige valores**: eso es limpieza.
 
 ```
 Extract → Schema → Parsing → Join + proyección → Validación → Storage
@@ -147,18 +155,13 @@ Recibe una tabla y devuelve tres cosas: filas buenas, filas en cuarentena y avis
 
 ### 6. Storage ✅
 
-| Tabla | Contenido |
+| Salida | Contenido |
 |---|---|
-| **`smartestate.bronze.spots`** | Filas buenas |
-| **`smartestate.bronze.spots_quarantine`** | Filas en cuarentena + columna `reason` |
+| `bronze` (DataFrame en memoria) | Filas buenas; sigue a limpieza |
+| **`runs/<run_id>/quarantine.parquet`** | Filas en cuarentena + columna `reason`. Solo para auditar |
 
-Ambas Delta managed de Unity Catalog. `raw/` nunca se toca.
-
-- **Delta managed, no parquet por ruta** (D7, revisada 2026-09-26): es lo que permiten los grants
-  de Unity Catalog; cero cambios de infra. UC decide dónde van los archivos; se usa el nombre de tabla.
-- **`overwrite` completo** en cada corrida: idempotente y atómico (una corrida fallida no deja la
-  tabla a medias).
-- Los nombres de tabla entran **por parámetro**, igual que la fecha.
+`raw/` nunca se toca. La cuarentena se escribe con `overwrite`: un *repair run* del mismo `run_id` es
+idempotente. Ningún pipeline la lee.
 
 ---
 
@@ -168,19 +171,18 @@ Ambas Delta managed de Unity Catalog. `raw/` nunca se toca.
 *  **No borra filas**: marca.
 
 ```
-Load → Sector → Candidates → State → Outliers → Validation → Storage
+Load → Sector → Candidates → State → Outliers → Validation
 ```
 
 | # | Paso | Columna | Acción | Por qué |
 |---|---|---|---|---|
-| 0 | **Load** | todas | Lee `bronze.spots`; si el schema no es el contrato de bronze, **aborta** | No limpiar algo que no se conoce |
+| 0 | **Load** | todas | Recibe `bronze`; si el schema no es el contrato de bronze, **aborta** | No limpiar algo que no se conoce |
 | 1 | **Sector** | `sector_id` | `13 → 12` (Retail); guarda `sector_id_original` | D1: supuesto no confirmado, reversible |
 | 2 | **Candidates** | `type_id` | `is_candidate = False` si es `Complex` | D2: fuera del caso de uso |
 | 3 | **State** | `state` | Solo llena vacíos con el catálogo INEGI (ver abajo). Marca `state_mismatch` | Monitoreo de calidad y deriva; no entra al modelo |
 | 4 | **Outliers** | `rent_price_sqm`, `sale_price_sqm` | IQR sobre log, k=1.5, por sector × intención → `is_price_outlier` | Un outlier distorsiona `f(r)` |
 | 4 | **Outliers** | `area_sqm` | Mismo criterio, por sector → `is_area_outlier` | Insumo del vector tabular |
 | 5 | **Validation** | — | **Aborta** si filas silver ≠ bronze o sector ∉ {9, 11, 12, 15}. **Aviso** si queda `state` nulo | La limpieza no pierde ni inventa filas |
-| 6 | **Storage** | — | `smartestate.silver.spots`, Delta managed, `overwrite` | Idempotente, igual que bronze |
 
 Todo outlier también pone `is_candidate = False`. Los límites se calculan **solo con candidatos** y
 se aplican a todas las filas: los Complex (edificios completos) estiran el rango hasta que no se marca
@@ -219,18 +221,17 @@ normaliza `floor_material` o texto (Etapa 3).
 * No escala ni genera embeddings: eso lo hace el pipeline de ML (Etapa 4).
 
 ```
-Load → Text → Security → Floor → Domains → Validation → Storage
+Load → Text → Security → Floor → Domains → Validation
 ```
 
 | # | Paso | Columna | Acción | Por qué |
 |---|---|---|---|---|
-| 0 | **Load** | todas | Lee `silver.spots`. Si el schema no coincide con `SILVER_SCHEMA`, **aborta** | No procesar algo que no se conoce |
+| 0 | **Load** | todas | Recibe `silver`. Si el schema no coincide con `SILVER_SCHEMA`, **aborta** | No procesar algo que no se conoce |
 | 1 | **Text** | `title`, `description` | Quita espacios sobrantes, pasa los saltos de línea a espacio y normaliza Unicode. **No** pasa a minúsculas ni quita acentos o stopwords. Un texto vacío queda como `null`. Crea `text = title + ". " + description` (sin descripción, `text = title`) y `has_description` | SBERT necesita texto natural. `has_description` permite medir aparte los inmuebles sin descripción (D3) |
 | 2 | **Security** | `security_type` | Pasa el JSON en texto a una lista de enteros, ordenada y sin repetidos. Acepta los dos formatos que llegan: `[1, 2]` y `["1", "2"]`. Si un valor no se puede leer, **aborta** | Nunca se convierte a `null` en silencio |
 | 3 | **Floor** | `floor_material` | La misma limpieza que el paso 1 (espacios, saltos de línea, Unicode; vacío → `null`). **Sin catálogo** | Es texto libre (84 variantes); lo interpreta SBERT en la Etapa 4 (D18) |
 | 4 | **Domains** | `building_status`, `natural_light` | Un valor fuera de dominio pasa a `null` y deja un **aviso** con el conteo. Dominios: `building_status` ∈ {1, 2, 3}; `natural_light` entre 1 y 100 (porcentaje, `metadatos.pdf`). Los nulos de origen no avisan | Un valor imposible distorsiona el escalado y la similitud de todo el sector. La fila no se borra |
 | 5 | **Validation** | — | **Aborta** si `gold` no cumple `GOLD_SCHEMA` o si el número de filas ≠ el de `silver` | Esta etapa no pierde ni inventa filas |
-| 6 | **Storage** | — | Escribe `smartestate.gold.spots`: Delta managed, **sin particiones**, `overwrite` completo | Igual que `bronze` y `silver`. Es idempotente |
 
 ### Contrato (`contract/`)
 
@@ -243,8 +244,8 @@ Load → Text → Security → Floor → Domains → Validation → Storage
 
 | # | Decisión |
 |---|---|
-| 1 | El pipeline de ML también corre en **Databricks**. El deployment queda abierto, probablemente en AWS |
-| 2 | `gold` es una tabla **Delta managed** (D7 cerrada) |
+| 1 | El pipeline de ML también corre en **Databricks**. La inferencia corre en AWS (EC2) |
+| 2 | `gold` vive solo en memoria; la única tabla es `spots_fs_offline` (Delta, en `feature_store_offline`) |
 | 3 | **Sin particiones.** `Rent & Sale` sigue como una sola fila y se filtra con `in` al consultar. Si algún día hace falta, se agrega *liquid clustering* |
 | 4 | Los no candidatos **entran** a `gold` con `is_candidate`; el pipeline de ML los filtra |
 | 5 | La intención se llama `intent` donde se use |

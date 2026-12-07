@@ -1,4 +1,4 @@
-# Tests de Spark en un contenedor, sin instalar Java ni Spark en la Mac (new_arch.md §3.1, "Dos puertas").
+# Tests de Spark en un contenedor, sin instalar Java ni Spark en la Mac (docs/entrenamiento.md §5.4).
 # Mismo Python y Spark que el cluster (DBR 18 LTS: Python 3.12.3, Spark 4.1.0).
 #
 # Uso (desde la raíz del repo):

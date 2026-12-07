@@ -65,7 +65,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "this" {
   }
 
   # Las capas derivadas se reescriben en cada corrida: las versiones viejas caducan.
-  # raw/ no: cada versión de un CSV es recuperable por su ETag (= MD5 en MLflow, train_pipeline_mlops.md).
+  # raw/ no: cada versión de un CSV es recuperable por su ETag (= MD5 en MLflow, docs/entrenamiento.md §5.2).
   # Un filtro de S3 no excluye prefijos, así que va una regla por capa.
   dynamic "rule" {
     for_each = toset([for layer in var.layers : layer if layer != "raw"])

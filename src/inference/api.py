@@ -1,5 +1,5 @@
 """
-FastAPI service (new_arch.md §4). Loads one run at startup and answers each click.
+FastAPI service (docs/inferencia.md). Loads one run at startup and answers each click.
 
     RUN_ID=<run_id> RUNS_ROOT=s3://<lake>/runs AWS_REGION=us-east-1 uvicorn src.inference.api:app
 """
@@ -24,7 +24,7 @@ from src.inference.online_store import JsonDynamoClient, OnlineStore
 from src.ml_pipeline.materialization import online_table_name
 
 
-# One JSON line per request on stdout, which Docker ships to CloudWatch Logs. The monitoring reads it (monitor.md):
+# One JSON line per request on stdout, which Docker ships to CloudWatch Logs. The monitoring reads it (docs/monitorizacion.md):
 # the metric filters take `status` and `latency_ms`; the weekly Lambda takes `run_id`, `spot_id`, `n` and `spot_ids`.
 # `spot_ids` goes as a comma-separated string, not an array, so Logs Insights can group by it.
 REQUEST_LOGGER = "smartestate.requests"

@@ -1,5 +1,5 @@
 """
-End-to-end check of the monitoring (monitor.md), after synthetic traffic (tests/performance/smoke.py).
+End-to-end check of the monitoring (docs/monitorizacion.md), after synthetic traffic (tests/performance/smoke.py).
 
     1. The log: every click left a well-formed JSON line (run_id, spot_id, n, spot_ids in order, at most n).
     2. Production metrics: the Lambda, invoked on the same window, gives the same Recall@10 and NDCG@10 that this

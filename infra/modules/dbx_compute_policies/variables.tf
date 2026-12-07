@@ -3,7 +3,7 @@ variable "project" {
 }
 
 variable "spark_version" {
-  description = "Runtime de Databricks, fijo para que el entrenamiento sea reproducible (train_pipeline_mlops.md, criterio 4). El \".x\" son los parches de mantenimiento, que Databricks aplica solo; los paquetes exactos de cada corrida quedan en MLflow."
+  description = "Runtime de Databricks, fijo para que el entrenamiento sea reproducible (docs/entrenamiento.md §5.2). El \".x\" son los parches de mantenimiento, que Databricks aplica solo; los paquetes exactos de cada corrida quedan en MLflow."
   type        = string
   default     = "18.x-scala2.13" # 18 LTS: Spark 4.1.0, Python 3.12.3
 }

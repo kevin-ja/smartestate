@@ -12,6 +12,9 @@
 
 ## Contrato de datos — la frontera `raw → bronze`
 
+> `bronze`, `silver` y `gold` son etapas en memoria de T1, no tablas: solo se escriben la cuarentena y
+> `spots_fs_offline` (`src/data_pipeline/README.md`).
+
 El esquema **no se infiere: se declara y se impone** (header exacto, parseo a los tipos de `StructType`,
 `FAILFAST` para filas malformadas). Implementado en `src/data_pipeline/ingestion.py`; reglas en
 `src/data_pipeline/contract/`. Diseño paso a paso en `src/data_pipeline/README.md`.
@@ -21,13 +24,13 @@ El esquema **no se infiere: se declara y se impone** (header exacto, parseo a lo
 | Columnas esperadas presentes | **Aborta.** El origen cambió de contrato |
 | Tipos convertibles | **Aborta.** No se castea en silencio a `null` |
 | `spot_id` único y no nulo | **Aborta.** Es la llave del join |
-| `latitude`/`longitude` dentro de `BBOX_MEXICO` | **Cuarentena** de la fila (`smartestate.bronze.spots_quarantine`), sigue la corrida |
+| `latitude`/`longitude` dentro de `BBOX_MEXICO` | **Cuarentena** de la fila (`runs/<run_id>/quarantine.parquet`), sigue la corrida |
 | `sector_id` en el catálogo conocido | **Cuarentena** + alerta. Un código nuevo es decisión de negocio, no error de dato |
 | Join `spots`×`atributos` al 100% | Warning bajo 99%. Verificado: join **1:1**, cero huérfanos |
 
 **La distinción que hay que respetar:** un **cambio de contrato aborta**; una **fila mala va a
 cuarentena**. Una fila corrupta no debe tumbar la corrida de 10⁶ spots, pero un origen que cambió sí
-— si pasa, `gold` se llena de basura en silencio y se descubre semanas después en el Top-10.
+— si pasa, el feature store offline se llena de basura en silencio y se descubre semanas después en el Top-10.
 
 **Nulos estructurales.** Se aceptan donde el EDA los declaró estructurales (venta en inmuebles de
 renta, atributos que no aplican al sector). No se imputan y **no cuentan como error de calidad**.
@@ -93,7 +96,7 @@ consume están limpias de origen.
 
 Los vacíos aquí son **estructurales**, no datos faltantes: una oficina no tiene puertos de carga, un
 terreno no tiene elevadores. **No imputar** — es regla explícita de la Etapa 2. El vector tabular es
-distinto por sector (Industrial 6 · Office 5 · sector 13: 4 · Land 1; Industrial pasó a 5 con D18), y eso se resuelve en Etapa 4.
+distinto por sector, y eso se resuelve en el feature engineering. Dimensiones finales: Industrial 8, Office 7, Retail 7 y Land sin vector (`src/data_pipeline/feature_engineering.py`).
 
 ### 3B · Precio — `f(r)`
 
@@ -113,7 +116,7 @@ fila deja de ser candidata. El EDA los cuantifica en 2.4%–12.5% por partición
 
 | CSV crudo | Notebook | ¿Limpieza? | Nota |
 |---|---|---|---|
-| `User ID` | `user_id` | ❌ No | Insumo para detectar clones (21.0% del inventario). Se resuelve con k-means en Etapa 5 |
+| `User ID` | `user_id` | ❌ No | Insumo para detectar clones (21.0% del inventario). No implementado: queda para la versión 2.0 |
 
 ---
 
@@ -201,12 +204,14 @@ ningún sector.
 
 ### Vector tabular resultante
 
-| Sector | Dim | Columnas |
+Columnas que salieron del EDA. La dimensión final, con los encodings, la fija `src/data_pipeline/feature_engineering.py`:
+
+| Sector | Columnas | Dim final |
 |---|---|---|
-| 9 · Industrial | 6 → 5 | `area_sqm` `maintenance_cost` `charging_ports` `building_status` `natural_light` · ~~`floor_material`~~ pasa a SBERT (D18) |
-| 11 · Office | 5 | `area_sqm` `maintenance_cost` `building_status` `security_type` `number_of_elevators` |
-| 13 · Retail | 4 | `area_sqm` `parking_spaces` `maintenance_cost` `building_status` |
-| 15 · Land | 1 | `area_sqm` — sin vector tabular; su `sim` usa solo NLP |
+| 9 · Industrial | `area_sqm` `maintenance_cost` `charging_ports` `building_status` (one-hot de 4) `natural_light` · ~~`floor_material`~~ pasa a SBERT (D18) | 8 |
+| 11 · Office | `area_sqm` `maintenance_cost` `security_type` (multi-hot de 4) `number_of_elevators` · ~~`building_status`~~ se quitó (84 % nulos) | 7 |
+| 12 · Retail (el 13 del CSV se recodifica a 12) | `area_sqm` `parking_spaces` `maintenance_cost` `building_status` (one-hot de 4) | 7 |
+| 15 · Land | — sin vector tabular; su `sim` usa solo NLP | 0 |
 
 > `building_status` (en el EDA, `estado_edificio`) es la **condición del inmueble**. La entidad
 > federativa (`state`) no entra a ningún vector.

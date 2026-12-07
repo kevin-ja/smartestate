@@ -28,7 +28,7 @@ variable "table_layers" {
 }
 
 variable "account_id" {
-  description = "Cuenta AWS: nombra el bucket del estado de infra/. Sale de TF_VAR_account_id en .env."
+  description = "Cuenta AWS: nombra el bucket del estado de infra/. Sale de AWS_ACCOUNT_ID en .env (setup/ lo pasa como TF_VAR_account_id)."
   type        = string
 }
 

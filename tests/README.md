@@ -1,6 +1,6 @@
 # Tests
 
-**En una línea:** arma 8 spots de prueba, los pasa por el feature engineering con un SBERT falso y revisa que salga exactamente lo que dice el contrato. Lo mismo, a futuro, para el modelado (T2) y la publicación a DynamoDB (T3).
+**En una línea:** arma 8 spots de prueba, los pasa por el feature engineering con un SBERT falso y revisa que salga exactamente lo que dice el contrato. Lo mismo para el modelado (T2), la puerta de datos y la limpieza de T3, la API de inferencia y el monitoreo.
 
 ## Para qué
 
@@ -15,7 +15,7 @@ Para encontrar errores del código en segundos y gratis, antes de pagar un clust
 
 ## Qué revisa
 
-`test_training_pipeline.py` tiene una sección por paso del entrenamiento. `test_inference.py` revisa el servicio, sin AWS.
+`test_training_pipeline.py` tiene una sección por paso del entrenamiento. `test_inference.py` revisa el servicio, sin AWS. `test_monitoring.py` revisa Recall@10, NDCG@10 y la Lambda semanal (`docs/monitorizacion.md`).
 
 **T1 · datos → feature store**
 
@@ -42,7 +42,7 @@ Para encontrar errores del código en segundos y gratis, antes de pagar un clust
 - **T2, en una línea:** ubica 5 spots inventados alrededor de un clic y revisa que solo salgan los cercanos,
   del mismo tipo y con la misma modalidad; además, que los grupos del K-means salgan bien y siempre iguales.
 - **T3, en una línea:** le da una lista de corridas viejas y revisa que se borren las correctas y queden las
-  3 más nuevas.
+  N más nuevas (los tests usan N = 3; en producción es `keep_runs: 5`, `config/retention.yml`).
 - **Lo que no se prueba aquí:** publicar en DynamoDB y leer de vuelta. Eso necesita AWS real y se revisa
   en cada corrida, dentro del código.
 
@@ -95,11 +95,8 @@ Para encontrar errores del código en segundos y gratis, antes de pagar un clust
 
 ## Cuándo y cómo correrlo
 
-Antes de cada deploy, desde la raíz del repo:
+Antes de cada deploy, desde la raíz del repo: `make test-docker` (entrenamiento, con Spark) y `make test` (inferencia).
 
-```bash
-docker build -f tests/Dockerfile -t smartestate-tests .
-docker run --rm smartestate-tests
-```
-
-En Databricks corren otra vez, como primer paso del job (`unit_tests`).
+En CI: el workflow Training corre `test_training_pipeline.py` en Docker; el workflow Inference corre
+`test_inference.py`, `test_monitoring.py` y, contra el contenedor, `test_inference_integration.py`. En Databricks
+corren otra vez, como primer paso del job (`unit_tests`).

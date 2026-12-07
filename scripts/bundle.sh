@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Corre `databricks bundle <args>` sobre el bundle de un pipeline (bundles/<pipeline>/), con el
-# host y las variables de .env solo para este proceso. Así nunca queda un DATABRICKS_* exportado
-# en la terminal donde corre Terraform.
+# host y las variables del lake solo para este proceso (scripts/workspace_env.sh). Así nunca queda
+# un DATABRICKS_* exportado en la terminal donde corre Terraform.
 #
 # Uso:  bash scripts/bundle.sh data validate
 #       bash scripts/bundle.sh data deploy -t dev
@@ -15,24 +15,20 @@ bundle_dir="$repo/bundles/$pipeline"
 [[ -f "$bundle_dir/databricks.yml" ]] || { echo "No existe $bundle_dir/databricks.yml" >&2; exit 1; }
 
 # MLflow guarda el commit del deploy (tag git_commit). Con cambios sin commit, ese hash no sería el
-# código que corre: se rechaza el deploy (train_pipeline_mlops.md).
+# código que corre: se rechaza el deploy (docs/entrenamiento.md §5.2).
 if [[ "${1:-}" == "deploy" && -n "$(git -C "$repo" status --porcelain)" ]]; then
   echo "Hay cambios sin commit: haz commit antes de desplegar." >&2
   exit 1
 fi
 
-set -a; . "$repo/.env"; set +a
-# Perfil explícito del usuario diario: sin él, el CLI usa el default_profile de ~/.databrickscfg,
-# que es el SP de IaC (admin de cuenta). Se crea en cada workspace nuevo con:
-#   databricks auth login --host "$SMARTESTATE_WORKSPACE_HOST" --profile smartestate-dev
-export DATABRICKS_CONFIG_PROFILE=smartestate-dev
-export DATABRICKS_HOST="$SMARTESTATE_WORKSPACE_HOST"
-export BUNDLE_VAR_raw_root="$SMARTESTATE_RAW_ROOT"
-export BUNDLE_VAR_ref_root="$SMARTESTATE_REF_ROOT"
-# Mismo bucket que raw/: se derivan para no agregar más variables a .env.
-export BUNDLE_VAR_runs_root="${SMARTESTATE_RAW_ROOT%/raw}/runs"
-export BUNDLE_VAR_models_root="${SMARTESTATE_RAW_ROOT%/raw}/models"
-export BUNDLE_VAR_jobs_sp_id="$SMARTESTATE_JOBS_SP_ID"
+. "$repo/scripts/workspace_env.sh"
+export BUNDLE_VAR_raw_root="$lake/raw"
+export BUNDLE_VAR_ref_root="$lake/ref"
+export BUNDLE_VAR_runs_root="$lake/runs"
+export BUNDLE_VAR_models_root="$lake/models"
+BUNDLE_VAR_jobs_sp_id="$(tf_out databricks_jobs_sp_application_id)" || true
+[[ -n "$BUNDLE_VAR_jobs_sp_id" ]] || { echo "Falta el SP de los jobs en el estado de Terraform: corre make training-create." >&2; exit 1; }
+export BUNDLE_VAR_jobs_sp_id
 
 # La caché local (.databricks/bundle/) guarda IDs de jobs y policies del workspace donde se
 # desplegó, pero no su host. Cada sesión recrea el workspace: con IDs viejos el deploy falla con

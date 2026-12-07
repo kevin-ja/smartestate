@@ -117,7 +117,7 @@ GOLD_SCHEMA = StructType(
     ]
 )
 
-# Spots FS offline (new_arch.md §3.2): one row per spot, primary key spot_id. T1 writes cluster_id as
+# Spots FS offline (docs/entrenamiento.md §1): one row per spot, primary key spot_id. T1 writes cluster_id as
 # null so the schema stays stable across full rewrites; T2 fills it for candidates.
 FS_OFFLINE_SCHEMA = StructType(
     [

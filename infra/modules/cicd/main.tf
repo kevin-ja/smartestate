@@ -1,4 +1,4 @@
-# CI/CD de la inferencia (inference_pipeline_design.md): GitHub Actions entra a AWS por OIDC, sin llaves.
+# CI/CD de la inferencia (docs/inferencia.md §5.4): GitHub Actions entra a AWS por OIDC, sin llaves.
 #
 # Dos roles, cada uno con lo suyo:
 #   deploy      Construye, prueba y despliega. Solo desde main.

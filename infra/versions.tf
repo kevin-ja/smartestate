@@ -41,7 +41,7 @@ provider "aws" {
 
 # Nivel CUENTA de Databricks (workspaces, credenciales, metastores).
 # Autentica como el service principal smartestate-databricks (OAuth M2M, perfil en
-# ~/.databrickscfg), nunca con el admin humano. Ver infra/bootstrap/databricks-iac-sp.sh.
+# ~/.databrickscfg), nunca con el admin humano. Lo crea setup/training/04_databricks_session.sh.
 provider "databricks" {
   alias   = "account"
   profile = var.databricks_profile
@@ -55,8 +55,8 @@ provider "databricks" {
   profile = var.databricks_profile
 }
 
-# Variables de Actions del workflow "Training". El token sale de GITHUB_TOKEN: start_up.sh y
-# shut_down.sh lo toman de `gh auth token` solo para el proceso de Terraform.
+# Variables de Actions del workflow "Training". El token sale de GITHUB_TOKEN: setup/ lo toma de
+# `gh auth token` solo para el proceso de Terraform.
 provider "github" {
   owner = var.github_owner
 }

@@ -1,5 +1,5 @@
 """
-GeoIndex: Filters 1 (zone) and 2 (sector and modality) of the recommender, in RAM (new_arch.md §4.1).
+GeoIndex: Filters 1 (zone) and 2 (sector and modality) of the recommender, in RAM (docs/inferencia.md §4.3).
 
 Built by T2 and loaded by the service with joblib, so this module must import without Spark.
 """

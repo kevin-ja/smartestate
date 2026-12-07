@@ -15,7 +15,7 @@ No hay escenario nominal: los requisitos no definen cuántos usuarios esperar (d
 
 | Métrica | Objetivo |
 |---|---|
-| p95 del servidor | < 1 s por clic (`new_arch.md` §5) |
+| p95 del servidor | < 1 s por clic (`docs/inferencia.md`) |
 | Respuestas correctas | ≥ 99 % |
 
 Se juzga con el tiempo **dentro del servicio**, que la API devuelve en el header `Server-Timing`. Desde la
@@ -60,7 +60,7 @@ docker stats
 
 ## Tráfico sintético para el monitoreo
 
-Prueba que el log y la Lambda semanal producen lo que pide `monitor.md`. Poca carga: 2 usuarios, 5 minutos, 90 % de
+Prueba que el log y la Lambda semanal producen lo que pide `docs/monitorizacion.md`. Poca carga: 2 usuarios, 5 minutos, 90 % de
 los clics a inmuebles de `ref/benchmark/benchmark.csv`.
 
 ```bash

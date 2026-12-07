@@ -1,5 +1,5 @@
 ---
-# Despliega la API en la EC2 por SSM, sin puerto 22 (inference_pipeline_design.md). Se puede repetir.
+# Despliega la API en la EC2 por SSM, sin puerto 22 (docs/inferencia.md §5.4). Se puede repetir.
 #
 # Desde deploy/ansible/:
 #   ansible-playbook -i "<instance_id>," deploy.yml \
@@ -32,7 +32,7 @@
         state: started
         enabled: true
 
-    # Memoria y disco para el monitoreo (monitor.md): la EC2 no los publica sola. aggregation_dimensions deja una
+    # Memoria y disco para el monitoreo (docs/monitorizacion.md): la EC2 no los publica sola. aggregation_dimensions deja una
     # serie con solo InstanceId, que es la que miran las alarmas.
     - name: Instalar el CloudWatch Agent
       ansible.builtin.dnf:

@@ -1,6 +1,6 @@
 """
 T1 · Data pipeline: raw CSVs -> Spots FS offline, in one task with no intermediate tables
-(new_arch.md §3.1).
+(docs/entrenamiento.md §4.2).
 
     Ingestion -> Cleaning -> Preprocessing -> Feature engineering -> Storage
 

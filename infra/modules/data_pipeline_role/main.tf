@@ -89,7 +89,7 @@ data "aws_iam_policy_document" "lake_access" {
 
 resource "aws_iam_role" "this" {
   name        = var.role_name
-  description = "Ejecuta el pipeline de datos raw -> gold. Sin acceso a ml/."
+  description = "Ejecuta T1: lee raw/ref/models y escribe feature_store_offline/runs. Sin acceso a ml/."
   # La trust policy de Unity Catalog, si llega, reemplaza a la genérica.
   assume_role_policy = coalesce(var.assume_role_policy_json, data.aws_iam_policy_document.assume_role.json)
   tags               = var.tags

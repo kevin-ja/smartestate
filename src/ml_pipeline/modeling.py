@@ -1,5 +1,5 @@
 """
-T2 · Modeling logic: K-means per sector and GeoIndex, with no I/O (new_arch.md §3.1, plan 0.4).
+T2 · Modeling logic: K-means per sector and GeoIndex, with no I/O (docs/entrenamiento.md §4.3).
 
 Who enters each sector's K-means:
     With text      tab_vector ‖ PCA(nlp_vector), or PCA(nlp_vector) alone where the sector has no tab_vector

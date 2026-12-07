@@ -301,15 +301,6 @@
       "Effect": "Allow",
       "Action": "ssm:StartSession",
       "Resource": "arn:aws:ssm:us-east-1:ACCOUNT_ID:document/SSM-SessionManagerRunShell"
-    },
-    {
-      "Sid": "SsmMisSesiones",
-      "Effect": "Allow",
-      "Action": [
-        "ssm:ResumeSession",
-        "ssm:TerminateSession"
-      ],
-      "Resource": "arn:aws:ssm:us-east-1:ACCOUNT_ID:session/${aws:username}-*"
     }
   ]
 }

@@ -1,4 +1,4 @@
-# Servicio de inferencia: una instancia EC2 que corre la API en Docker (inference_pipeline_design.md).
+# Servicio de inferencia: una instancia EC2 que corre la API en Docker (docs/inferencia.md).
 #
 # Red propia con subnet pública, sin NAT ni ALB. ECR, Logs y SSM van por internet; S3 y DynamoDB, por gateway endpoints.
 # Se administra por SSM: sin puerto 22 ni llaves. Permisos por instance profile: sin llaves en la imagen.
@@ -219,7 +219,7 @@ resource "aws_iam_role_policy_attachment" "ssm" {
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
 
-# CloudWatch Agent: memoria y disco, que la EC2 no publica sola (monitor.md). Lo instala Ansible.
+# CloudWatch Agent: memoria y disco, que la EC2 no publica sola (docs/monitorizacion.md). Lo instala Ansible.
 resource "aws_iam_role_policy_attachment" "cloudwatch_agent" {
   role       = aws_iam_role.this.name
   policy_arn = "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy"

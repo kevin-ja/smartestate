@@ -1,9 +1,9 @@
 # ─────────────────────────────────────────────────────────────────────────────
-# SmartEstate · infraestructura del pipeline de DATOS
+# SmartEstate · toda la infraestructura (resumen en infra/README.md)
 #
-# Alcance: S3 e IAM del pipeline de datos, y el workspace de Databricks que lo ejecuta.
+# Alcance: el lake en S3, el workspace de Databricks que entrena, la inferencia en EC2, su monitoreo
+# y los CI/CD de entrenamiento e inferencia.
 # Unity Catalog (External Locations, catálogo, grants) vive en infra/uc/, con estado propio.
-# El pipeline de ML se agrega como módulos aparte, sin tocar lo que hay acá.
 # ─────────────────────────────────────────────────────────────────────────────
 
 module "lake" {
@@ -145,7 +145,7 @@ module "dbx_pipeline_identity" {
   run_as_user_groups         = [module.dbx_identities.engineers_acl_principal_id]
 }
 
-# Identidad del CI/CD del entrenamiento: despliega el bundle desde main (train_pipeline_mlops.md).
+# Identidad del CI/CD del entrenamiento: despliega el bundle desde main (docs/entrenamiento.md §5.4).
 # Sin depends_on a nivel módulo: SP y federation policy persisten; solo la membresía se recrea.
 module "dbx_cicd_identity" {
   source    = "./modules/dbx_cicd_identity"
@@ -183,7 +183,7 @@ module "dbx_compute_policies" {
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Inferencia · API en una instancia EC2 (inference_pipeline_design.md)
+# Inferencia · API en una instancia EC2 (docs/inferencia.md)
 #
 # No depende del workspace: sigue encendida, y cobrando, aunque el workspace se destruya.
 # Se levanta y se apaga con -target=module.inference_service.
@@ -215,8 +215,8 @@ module "inference_service" {
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Monitoreo de la inferencia (monitor.md). Depende de la EC2: se levanta después y se apaga antes que ella.
-#   make apply-monitoring · make destroy-monitoring
+# Monitoreo de la inferencia (docs/monitorizacion.md). Depende de la EC2: se levanta después y se apaga antes que ella.
+#   make monitoring-create · make monitoring-destroy
 # ─────────────────────────────────────────────────────────────────────────────
 
 module "monitoring" {

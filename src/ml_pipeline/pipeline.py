@@ -7,11 +7,11 @@ T2 · Modeling pipeline: Spots FS offline -> K-means, GeoIndex, re-ranker params
 Evaluation (criterion 6): the champion's models (runs/champion.json) are scored on these same candidates and
 metrics.json records whether this run wins. T3 promotes it only after its table passes the smoke test.
 
-Benchmark scores (monitor.md): the cascade runs offline on every spot of ref/benchmark/benchmark.csv and
+Benchmark scores (docs/monitorizacion.md): the cascade runs offline on every spot of ref/benchmark/benchmark.csv and
 benchmark_scores.csv keeps Recall@10 and NDCG@10 per spot. Only a record: without the file, the stage is skipped.
 
 cluster_id is written last: if anything fails before, the table keeps T1's output and a repair run
-repeats this task alone (new_arch.md §3.1).
+repeats this task alone (docs/entrenamiento.md §4.3).
 
 Run (Databricks, bundles/data/resources/data_pipeline_job.yml):
     run_modeling.py --run-id {{job.run_id}} --runs-root s3://<lake>/runs \
@@ -40,7 +40,7 @@ logger = logging.getLogger(__name__)
 
 RERANKER_PARAMS = Path(__file__).resolve().parents[2] / "config" / "reranker_params.yml"
 LOCAL_DIR = Path("/local_disk0/smartestate/modeling")
-BENCHMARK_PATH = "benchmark/benchmark.csv"  # under ref/, uploaded by hand (monitor.md)
+BENCHMARK_PATH = "benchmark/benchmark.csv"  # under ref/, uploaded by hand (docs/monitorizacion.md)
 
 # Spark's default is 200, for a table of ~2,500 rows (data_pipeline.md). Set per task, as T1 does.
 SHUFFLE_PARTITIONS = 8

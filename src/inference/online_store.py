@@ -3,7 +3,7 @@ Reads of the online feature store (DynamoDB). Credentials come from the EC2 inst
 
 JsonDynamoClient replaces boto3's client on the hot path: botocore walks every {"N": "..."} of the 768-number vectors
 through its parser, ~390 ms of CPU for 300 candidates; json.loads plus _decode take ~100 ms
-(docs/performance_report.md). Same request and response format, so OnlineStore works with either.
+(docs/report/performance_report.md). Same request and response format, so OnlineStore works with either.
 """
 
 from __future__ import annotations

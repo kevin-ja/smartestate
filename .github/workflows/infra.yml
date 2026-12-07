@@ -1,4 +1,4 @@
-# Infraestructura de la inferencia (inference_pipeline_design.md). Cambia solo con -target=module.inference_service:
+# Infraestructura de la inferencia (docs/inferencia.md §5.2). Cambia solo con -target=module.inference_service:
 # el resto de infra/ incluye el workspace de Databricks, que se levanta y se apaga en cada sesión.
 #
 #   Push a main    Plan → guarda el plan en S3 → espera aprobación → apply.

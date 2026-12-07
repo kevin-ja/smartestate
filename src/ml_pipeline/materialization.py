@@ -1,5 +1,5 @@
 """
-T3 · Materialization logic, with no I/O (new_arch.md §3.4): which runs to delete and the smoke test's checks.
+T3 · Materialization logic, with no I/O (docs/entrenamiento.md §4.5): which runs to delete and the smoke test's checks.
 
 Cleanup rule (P31, Kevin 2026-11-04; N from config/retention.yml since 2026-11-08), the same in S3, DynamoDB
 and the Spots FS offline clones:
@@ -17,8 +17,8 @@ import numpy as np
 
 ONLINE_TABLE_PREFIX = "spots_fs_online_"
 ONLINE_KEY_ATTRIBUTE = "_feature_store_internal__primary_keys"  # set by publish_table
-PRODUCTION_FILE = "production.json"  # under runs/: what the CD deployed last (inference_pipeline_design.md)
-CHAMPION_FILE = "champion.json"  # under runs/: the best run so far (train_pipeline_mlops.md, criterion 7)
+PRODUCTION_FILE = "production.json"  # under runs/: what the CD deployed last (docs/inferencia.md §5.5)
+CHAMPION_FILE = "champion.json"  # under runs/: the best run so far (docs/entrenamiento.md §5.5)
 SNAPSHOT_SUFFIX = "_"  # spots_fs_offline -> spots_fs_offline_<run_id>, in the same schema
 NLP_DIM = 768
 FLOAT_TOLERANCE = 1e-5
@@ -78,7 +78,7 @@ def to_drop(created: Mapping[str, float], prefix: str, keep: int, protect: Itera
 
 
 def online_key(spot_id: int) -> dict[str, str]:
-    """DynamoDB key as publish_table writes it: the primary key values as JSON (new_arch.md §3.4)."""
+    """DynamoDB key as publish_table writes it: the primary key values as JSON (docs/entrenamiento.md §4.5)."""
     return {ONLINE_KEY_ATTRIBUTE: json.dumps([int(spot_id)])}
 
 

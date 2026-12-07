@@ -1,5 +1,5 @@
 """
-Synthetic traffic to check the monitoring end to end (monitor.md): a few users, a few minutes, low load.
+Synthetic traffic to check the monitoring end to end (docs/monitorizacion.md): a few users, a few minutes, low load.
 
 Same visitor as locustfile.py, but 90 % of the clicks go to spots of ref/benchmark/benchmark.csv, so the weekly
 metrics have something to score, and the rest to spots outside it, so the coverage is tested too. The 10 % of

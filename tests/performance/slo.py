@@ -1,7 +1,7 @@
 """
 SLO of the inference API and the reports printed at the end of a load test (tests/performance/README.md).
 
-The target comes from new_arch.md §5: up to 1 second per click. It is judged on the time spent inside the service
+The target comes from docs/inferencia.md: up to 1 second per click. It is judged on the time spent inside the service
 (Server-Timing header), because from the laptop the network to us-east-1 adds hundreds of milliseconds that are not
 the infrastructure's. The client time is reported too, next to the /health heartbeat, which is almost pure network.
 """

@@ -8,8 +8,10 @@ terraform {
     }
   }
 
-  # Estado local y PROPIO, separado del de infra/. El destroy del workspace de cada sesión
-  # corre en infra/ y no toca este estado: catálogo, tablas y grants persisten en el metastore.
+  # Estado PROPIO, separado del de infra/: el destroy del workspace de cada sesión corre en infra/ y no toca este
+  # estado; catálogo, tablas y grants persisten en el metastore. Vive en el bucket del estado, clave
+  # uc/terraform.tfstate: el paso 10 de make training-create hace el init (y la primera vez mueve el estado local).
+  backend "s3" {}
 }
 
 # Lee del estado de infra/ la URL del workspace (cambia en cada recreación), el bucket,

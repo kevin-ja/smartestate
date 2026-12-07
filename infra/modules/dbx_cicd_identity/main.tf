@@ -1,7 +1,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # DATABRICKS · identidad del CI/CD del entrenamiento (nivel cuenta)
 #
-# El workflow "Training" despliega el bundle y lanza el job como este SP (train_pipeline_mlops.md).
+# El workflow "Training" despliega el bundle y lanza el job como este SP (docs/entrenamiento.md §5.4).
 # Sin secreto: GitHub se autentica por OIDC y la federation policy solo acepta la rama main.
 #
 # SP y policy no dependen del workspace: sobreviven al destroy de cada sesión y el client ID que

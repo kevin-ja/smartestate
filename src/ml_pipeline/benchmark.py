@@ -1,5 +1,5 @@
 """
-T2 · Scores of a run against the specialists' benchmark, with no I/O (monitor.md, "Cómo se mide").
+T2 · Scores of a run against the specialists' benchmark, with no I/O (docs/monitorizacion.md §4.1).
 
 Runs the same cascade the API runs (src/inference/recommender.py) on every clicked spot of benchmark.csv, with
 the Spots FS offline rows as the feature store, and keeps Recall@10 and NDCG@10 per spot. Only a record of the

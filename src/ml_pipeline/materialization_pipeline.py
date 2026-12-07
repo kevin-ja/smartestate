@@ -5,10 +5,10 @@ T3 · Materialization: Spots FS offline -> spots_fs_online_<run_id> in DynamoDB,
 
 Promote (criterion 7): if T2's metrics.json says this run beats the champion, runs/champion.json points to
 it, with champion=true in MLflow as a mirror. Only after the smoke test: a champion always has its table.
-Production stays manual (make set-production-run).
+Production stays manual (make inference-deploy RUN_ID=...).
 
 The snapshot is a frozen copy of Spots FS offline, spots_fs_offline_<run_id>, logged to MLflow as the
-run's dataset: exactly what this run published, kept for rollback and audits (train_pipeline_mlops.md).
+run's dataset: exactly what this run published, kept for rollback and audits (docs/entrenamiento.md §4.5).
 
 Nothing is deleted unless the new table passed the smoke test. A repair run repeats the whole task:
 publishing merges and the cleanup recalculates, so it is idempotent.

@@ -1,5 +1,5 @@
 """
-Weekly Lambda (monitor.md, "Cálculo de las métricas"): Recall@10 and NDCG@10 of production, from the API's log.
+Weekly Lambda (docs/monitorizacion.md §4.3): Recall@10 and NDCG@10 of production, from the API's log.
 
     Logs Insights (clicks of the week, grouped) -> cross with ref/benchmark/benchmark.csv -> score each click
     -> one row per run_id in runs/<run_id>/metrics/weekly_<date>.csv -> metrics in CloudWatch (dimension run_id)
@@ -7,7 +7,7 @@ Weekly Lambda (monitor.md, "Cálculo de las métricas"): Recall@10 and NDCG@10 o
 Every click weighs the same, so the mean over clicks is already weighted by frequency. Clicks on spots outside
 the benchmark cannot be scored and are reported as coverage. The run's own benchmark_scores.csv (training) is
 read when it exists. For the run in runs/production.json, production_ndcg_ratio = production NDCG / training NDCG
-goes to CloudWatch without dimensions: the alarm fires below 0.9 (monitor.md, "Alarmas").
+goes to CloudWatch without dimensions: the alarm fires below 0.9 (docs/monitorizacion.md §2.1).
 
 Packaged by Terraform (infra/modules/monitoring) with src/common/ranking_metrics.py next to it. Runs on the
 EventBridge cron every Sunday; a manual invocation may pass {"start": ISO, "end": ISO} to score any window.

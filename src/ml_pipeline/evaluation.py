@@ -1,5 +1,5 @@
 """
-Model evaluation and champion rule, with no I/O (train_pipeline_mlops.md, criteria 6 and 7).
+Model evaluation and champion rule, with no I/O (docs/entrenamiento.md §5.5).
 
     T2: new run's silhouette vs the champion's, both on the same candidates -> metrics.json (wins or not)
     T3: if it wins and its table passed the smoke test -> runs/champion.json = this run

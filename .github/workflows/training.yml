@@ -1,8 +1,8 @@
-# CI/CD del pipeline de entrenamiento (train_pipeline_mlops.md).
+# CI/CD del pipeline de entrenamiento (docs/entrenamiento.md §5).
 #
 #   PR o push a main   Solo tests, en el contenedor de tests/Dockerfile. Gratis: no toca Databricks.
 #   Manual             Tests → deploy del bundle desde main → corre el job smartestate_train.
-#                      El workspace tiene que estar arriba (start_up.sh). Terraform deja su URL y los IDs
+#                      El workspace tiene que estar arriba (make training-create). Terraform deja su URL y los IDs
 #                      de los SP como variables de Actions (infra/modules/github_training_variables).
 #
 # Un cambio en docs, inferencia o infra no dispara nada (filtro por carpetas).
@@ -86,7 +86,7 @@ jobs:
       - name: Verificar que el workspace esté arriba
         run: |
           if [[ -z "$DATABRICKS_HOST" ]]; then
-            echo "::error::No hay variable DATABRICKS_HOST: el workspace está apagado. Corre start_up.sh."
+            echo "::error::No hay variable DATABRICKS_HOST: el workspace está apagado. Corre make training-create."
             exit 1
           fi
 

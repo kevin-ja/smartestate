@@ -1,15 +1,13 @@
 #!/usr/bin/env bash
 # Baja lo de una corrida de T1 a logs/t1_run_<run_id>/ e imprime dónde se fue el tiempo. Solo lee.
-# Hay que correrlo antes de shut_down.sh: la corrida muere con el workspace.
+# Hay que correrlo antes de make training-destroy: la corrida muere con el workspace.
 #
 # Uso:  bash scripts/t1_logs.sh <run_id>
 set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 run_id="${1:?Uso: bash scripts/t1_logs.sh <run_id>}"
 
-set -a; . "$repo/.env"; set +a
-export DATABRICKS_CONFIG_PROFILE=smartestate-dev
-export DATABRICKS_HOST="$SMARTESTATE_WORKSPACE_HOST"
+. "$repo/scripts/workspace_env.sh"
 
 out="$repo/logs/t1_run_$run_id"
 mkdir -p "$out"

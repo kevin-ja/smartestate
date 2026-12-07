@@ -1,4 +1,4 @@
-# Monitoreo de la inferencia (monitor.md): alarmas del sistema y la API, latido, Lambda semanal del modelo y dashboard.
+# Monitoreo de la inferencia (docs/monitorizacion.md): alarmas del sistema y la API, latido, Lambda semanal del modelo y dashboard.
 #
 # Lee lo que ya produce el servicio: el log JSON por request en el log group de la API, las métricas nativas de la EC2
 # y las del CloudWatch Agent (memoria y disco, lo instala Ansible). No cambia nada del servicio de inferencia.
@@ -80,7 +80,7 @@ resource "aws_route53_health_check" "api" {
   tags              = merge(var.tags, { Name = "${var.name}-health" })
 }
 
-# ─── Alarmas (umbrales de monitor.md) ───────────────────────────────────────
+# ─── Alarmas (umbrales de docs/monitorizacion.md §2.1) ───────────────────────────────────────
 
 resource "aws_cloudwatch_metric_alarm" "heartbeat" {
   alarm_name          = "${var.name}-heartbeat"

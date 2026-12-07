@@ -20,7 +20,7 @@ def write_quarantine(df: DataFrame, path: str) -> None:
 
 
 def fs_offline_ddl(table: str) -> str:
-    """CREATE TABLE from the contract, with the primary key publish_table needs (new_arch.md §3.4)."""
+    """CREATE TABLE from the contract, with the primary key publish_table needs (docs/entrenamiento.md §4.5)."""
     columns = ", ".join(
         f"{f.name} {f.dataType.simpleString()}{'' if f.nullable else ' NOT NULL'}" for f in FS_OFFLINE_SCHEMA.fields
     )
@@ -44,7 +44,7 @@ def fetch_archive(spark: SparkSession, uri: str, local_dir: Path) -> Path:
     Copies a model tarball from models/ to the driver's local disk and extracts it. Returns the folder
     with the SentenceTransformer's modules.json.
     """
-    from pyspark.dbutils import DBUtils  # Databricks only: the one allowed exception (new_arch.md §5)
+    from pyspark.dbutils import DBUtils  # Databricks only: the one allowed exception
 
     local_dir.mkdir(parents=True, exist_ok=True)
     archive = local_dir / Path(uri).name
@@ -63,7 +63,7 @@ def fetch_archive(spark: SparkSession, uri: str, local_dir: Path) -> Path:
 def file_md5(spark: SparkSession, path: str) -> str:
     """
     MD5 of a raw file's bytes. For a single-part upload it equals the S3 ETag, so it names the exact S3
-    version that was read: `aws s3api list-object-versions` shows each version's ETag (train_pipeline_mlops.md).
+    version that was read: `aws s3api list-object-versions` shows each version's ETag (docs/entrenamiento.md §5.2).
     The raw CSVs are a few MB: reading them whole on the driver is fine.
     """
     content = spark.read.format("binaryFile").load(path).select("content").first()["content"]

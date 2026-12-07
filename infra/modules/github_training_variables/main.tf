@@ -1,10 +1,10 @@
 # ─────────────────────────────────────────────────────────────────────────────
-# GITHUB · variables de Actions del workflow "Training" (train_pipeline_mlops.md)
+# GITHUB · variables de Actions del workflow "Training" (docs/entrenamiento.md §5.4)
 #
 # Terraform las escribe en cada apply desde sus outputs: nadie corre `gh secret set`.
 # Variables, no secretos: son IDs y una URL; lo que protege es la federation policy (solo main).
 #
-# DATABRICKS_HOST depende del workspace: se borra con él en shut_down.sh, así el workflow falla
+# DATABRICKS_HOST depende del workspace: se borra con él en make training-destroy, así el workflow falla
 # claro ("workspace apagado") en vez de apuntar a una URL vieja. Los IDs de los SP persisten.
 # ─────────────────────────────────────────────────────────────────────────────
 

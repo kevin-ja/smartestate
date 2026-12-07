@@ -1,5 +1,5 @@
 """
-Task validate_fs: the data gate before T3 (new_arch.md §3.1). Checks Spots FS offline as written.
+Task validate_fs: the data gate before T3 (docs/entrenamiento.md §4.4). Checks Spots FS offline as written.
 
 The unit tests check the code; this checks each run's real data. If it fails, nothing is published.
 
@@ -34,7 +34,7 @@ EXPECTED_COLUMNS = (
     ("cluster_id", "int"),
 )
 
-# What the service reads to filter a candidate (new_arch.md §4.1).
+# What the service reads to filter a candidate (docs/inferencia.md §4.3).
 CANDIDATE_REQUIRED = ("sector_id", "modality_mask", "latitude", "longitude")
 
 

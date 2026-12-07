@@ -8,7 +8,8 @@
 # NAT vivo). Los endpoints se borran en segundo plano: si da DependencyViolation, esperar 2 min y repetir.
 set -u
 export AWS_PAGER=""
-R=(--region us-east-1 --profile smartestate)
+# El perfil del setup (AWS_PROFILE de .env) o, si no hay, el de siempre.
+R=(--region us-east-1 --profile "${AWS_PROFILE:-smartestate}")
 
 vpcs=$(aws ec2 describe-vpcs "${R[@]}" --filters "Name=tag:Name,Values=databricks-WorkerEnvId*" \
   --query 'Vpcs[].VpcId' --output text)

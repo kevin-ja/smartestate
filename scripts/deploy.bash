@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Despliegue manual de la API en la EC2 (inference_pipeline_design.md). Se corre DENTRO de la instancia, por SSM.
+# Despliegue manual de la API en la EC2 (docs/inferencia.md). Se corre DENTRO de la instancia, por SSM.
 # Las credenciales salen del instance profile. Se puede repetir: reemplaza el contenedor anterior.
 #
 # Uso: sudo bash deploy.bash <run_id> [image_tag]

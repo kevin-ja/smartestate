@@ -1,5 +1,5 @@
 """
-Unit tests of the monitoring (monitor.md): the metrics, the weekly Lambda's logic and the benchmark stage of T2.
+Unit tests of the monitoring (docs/monitorizacion.md): the metrics, the weekly Lambda's logic and the benchmark stage of T2.
 No AWS: boto3 is replaced by small fakes.
 
     ./ss/bin/python -m pytest tests/test_monitoring.py -v

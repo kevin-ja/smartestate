@@ -35,7 +35,7 @@ def read_smoke_row(spark: SparkSession, table: str) -> dict[str, Any]:
 
 
 def _dbutils(spark: SparkSession):
-    from pyspark.dbutils import DBUtils  # Databricks only: the one allowed exception (new_arch.md §5)
+    from pyspark.dbutils import DBUtils  # Databricks only: the one allowed exception
 
     return DBUtils(spark)
 

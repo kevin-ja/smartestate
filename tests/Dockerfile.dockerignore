@@ -4,3 +4,5 @@
 !tests/
 **/__pycache__
 **/*.pyc
+# Benchmark de especialistas: nunca entra a la imagen
+benchmark/

@@ -3,7 +3,7 @@ Stage 4 · Feature engineering: gold (in memory) -> Spots FS offline rows.
 
     Tabular (one pyspark.ml Pipeline per sector) -> modality_mask -> Text (SBERT) -> Validation
 
-Design in new_arch.md §3.2.1. Functions take and return Spark DataFrames, do not print and do not
+Design in docs/entrenamiento.md §4.2. Functions take and return Spark DataFrames, do not print and do not
 mutate their input; nothing here reads or writes storage. The SBERT model comes in as an `encode`
 callable, so tests can pass a fake one.
 """
@@ -65,7 +65,7 @@ class SectorSpec:
     binary_columns: tuple[str, ...] # already in [0, 1], appended after scaling
 
 
-# new_arch.md §3.2.1. Office has no building_status (0.9). Land has no tabular vector.
+# docs/entrenamiento.md §4.2. Office has no building_status (0.9). Land has no tabular vector.
 SECTOR_SPECS = {
     9: SectorSpec(
         "industrial", ("area_sqm", "maintenance_cost", "charging_ports"), (),
@@ -103,7 +103,7 @@ def build_pipeline(spec: SectorSpec) -> Pipeline:
     """
     log1p -> mean imputation -> StandardScaler -> + binaries. Imputing the mean before scaling leaves a
     null at exactly 0 after scaling (the sector mean), inside the fitted model. No L2: it would erase the
-    size of a spot and give the binaries a different weight in each row (new_arch.md §3.2.1).
+    size of a spot and give the binaries a different weight in each row (docs/entrenamiento.md §4.2).
     """
     raw = [f"_{c}_raw" for c in spec.log_columns + spec.plain_columns]
     imputed = [f"_{c}_imputed" for c in spec.log_columns + spec.plain_columns]
@@ -147,7 +147,7 @@ def tab_vectors(gold: DataFrame) -> tuple[DataFrame, dict[str, PipelineModel]]:
 
 
 def modality_mask(df: DataFrame) -> DataFrame:
-    """Rent = 1, Sale = 2, Rent & Sale = 3 (bits of an int). Encoded only here (new_arch.md §3.2.1)."""
+    """Rent = 1, Sale = 2, Rent & Sale = 3 (bits of an int). Encoded only here (docs/entrenamiento.md §4.2)."""
     mask = F.lit(None).cast("int")
     for modality, bits in MODALITY_BITS.items():
         mask = F.when(F.col("modality") == modality, F.lit(bits)).otherwise(mask)

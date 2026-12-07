@@ -1,5 +1,5 @@
 """
-Recommendation cascade of one click, with no I/O (new_arch.md §4.1):
+Recommendation cascade of one click, with no I/O (docs/inferencia.md §4.3):
 
     clicked spot -> Filters 1 + 2 (GeoIndex, widening radius) -> 3A similarity -> 3B price -> 3C diversity -> top N
 """
@@ -12,7 +12,7 @@ from typing import Any, Protocol
 
 import numpy as np
 
-# Approved by Kevin on 2026-11-05, see inference_pipeline_design.md. Start values, to calibrate.
+# Approved by Kevin on 2026-11-05. Start values, to calibrate.
 RADII_KM = (5.0, 10.0, 15.0)
 MIN_CANDIDATES = 50
 MAX_CANDIDATES = 300

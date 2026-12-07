@@ -55,7 +55,7 @@ No se pudo ver la CPU ni los créditos de la `t3.small`: `smartestate-data` no t
 | 1b | Leer DynamoDB con JSON directo, sin el parser de botocore | CPU por clic de 350 a 154 ms (medido en local, TLS incluido) | Aprobado, implementado |
 | 2 | 2 procesos de `uvicorn` | Usa las 2 vCPU: ~2× caudal | Aprobado, implementado |
 | 1 | Vectores en binario (`float32`) en DynamoDB | CPU por clic a ~5–10 ms y 1,2 MB por clic | Aprobado, en pausa: exige reemplazar `publish_table` en T3 |
-| 3 | Features de la corrida en memoria, sin DynamoDB por clic | Clics de milisegundos | Solo opción: cambia la arquitectura (`new_arch.md`) |
+| 3 | Features de la corrida en memoria, sin DynamoDB por clic | Clics de milisegundos | Solo opción: cambia la arquitectura (`docs/inferencia.md`) |
 
 ## Medición 2 · 2026-11-07 · con 1b y 2
 
@@ -112,7 +112,7 @@ hoy:  clic → DynamoDB (300 ítems, ~6 MB) → parsear vectores → re-ranking 
 ```
 
 - Costo para 1.000 usuarios: **~30–130 USD/mes**.
-- Cambia `new_arch.md` §5: DynamoDB sale del camino del clic.
+- Cambia `docs/inferencia.md` §4.3: DynamoDB sale del camino del clic.
 - Un aviso nuevo tiene recomendaciones desde la corrida siguiente, igual que hoy.
 
 **Plan B:** caché en memoria en la API. Cada candidato se lee una vez de DynamoDB, y como el `run_id` es

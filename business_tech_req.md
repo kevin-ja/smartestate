@@ -18,7 +18,7 @@ Si un usuario busca una nave industrial con "entrada para tráiler" y el sistema
 
 ## 2. Estrategia de Filtrado y Similitud (Cascada)
 
-> Aquí los niveles van en orden de negocio. Al ejecutar, primero va la zona y después el tipo y la modalidad: en `new_arch.md` §4 son el Filtro 1 (zona) y el Filtro 2 (tipo y modalidad).
+> Aquí los niveles van en orden de negocio. Al ejecutar, primero va la zona y después el tipo y la modalidad: en `docs/inferencia.md` §4.3 son el Filtro 1 (zona) y el Filtro 2 (tipo y modalidad).
 
 ### 🟢 Nivel 1: Filtro por Tipo de inmueble y Modalidad
 
@@ -59,8 +59,8 @@ La pregunta ya no es "¿sirve?" sino "¿cuál se parece más?".
 - $\cos(u,v)$ — Similitud coseno entre los vectores $u$ y $v$ (no distancia: aquí más alto = más parecido).
 - $A$: Inmueble de referencia (el clickeado). Uno por consulta.
 - $B$: Inmueble candidato. Uno de los ~50 que pasaron Capa 1 y 2.
-- $A_{\mathrm{tab}}, B_{\mathrm{tab}}$ — Vectores numéricos, **uno por sector** (decidido 2026-09-15): las columnas físicas dependen del sector, no hay vector global. Industrial 8 dimensiones, Office 7, Retail (sector 12; el 13 del CSV se recodifica a 12): 7. Escalados dentro del sector, sin L2-normalizar (detalle en `new_arch.md` §3.2.1). Land no tiene vector tabular: su `sim` usa solo NLP.
-- $A_{\mathrm{nlp}}, B_{\mathrm{nlp}}$ — Vectores semánticos (768 dimensiones): título + descripción (+ material del piso en Industrial) procesados mediante Sentence-BERT (`paraphrase-multilingual-mpnet-base-v2`) y L2-normalizados.  $A_{\mathrm{nlp}}, B_{\mathrm{nlp}} \in \mathbb{R}^{768}$. Sin descripción, el vector es nulo y los pesos se renormalizan sobre las señales que tienen los dos spots: $\mathrm{sim} = \sum w_i \cos_i / \sum w_i$ (`new_arch.md` §4).
+- $A_{\mathrm{tab}}, B_{\mathrm{tab}}$ — Vectores numéricos, **uno por sector** (decidido 2026-09-15): las columnas físicas dependen del sector, no hay vector global. Industrial 8 dimensiones, Office 7, Retail (sector 12; el 13 del CSV se recodifica a 12): 7. Escalados dentro del sector, sin L2-normalizar (detalle en `docs/entrenamiento.md` §4.2). Land no tiene vector tabular: su `sim` usa solo NLP.
+- $A_{\mathrm{nlp}}, B_{\mathrm{nlp}}$ — Vectores semánticos (768 dimensiones): título + descripción (+ material del piso en Industrial) procesados mediante Sentence-BERT (`paraphrase-multilingual-mpnet-base-v2`) y L2-normalizados.  $A_{\mathrm{nlp}}, B_{\mathrm{nlp}} \in \mathbb{R}^{768}$. Sin descripción, el vector es nulo y los pesos se renormalizan sobre las señales que tienen los dos spots: $\mathrm{sim} = \sum w_i \cos_i / \sum w_i$ (`docs/inferencia.md` §4.3).
 - $w_{\mathrm{tab}}, w_{\mathrm{nlp}}$ — Pesos de diseño, fijos e iguales para todos los candidatos. $w_{\mathrm{tab}}, w_{\mathrm{nlp}} \in [0,1].$
 - $\mathrm{sim}(A,B)$ — Parecido total entre el inmueble de referencia y el candidato. Un valor por candidato, con $\mathrm{sim}(A,B) \in [0,1]$
 

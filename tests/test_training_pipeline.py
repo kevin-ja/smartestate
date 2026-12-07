@@ -559,7 +559,7 @@ def test_smoke_check_reports_each_problem(change, message):
     assert any(message in error for error in errors)
 
 
-# ── validate_fs (new_arch.md §3.1) ────────────────────────────────────────────
+# ── validate_fs (docs/entrenamiento.md §4.4) ────────────────────────────────────────────
 
 
 def _clustered_fs(result, gold):

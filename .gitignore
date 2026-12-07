@@ -25,6 +25,7 @@ infra/--query
 
 # Bitácora interna: no se versiona
 HANDOFF.md
+monitor.md
 
 # Configuración local: los valores reales viven aquí (plantilla en .env.example)
 .env
@@ -32,20 +33,10 @@ HANDOFF.md
 # Pasos locales de limpieza del workspace: no se versiona
 /clean-up.md
 
-# Catálogos de referencia (copia local de ref/ del bucket, D9): no se versionan
-/ref/
-
-# Script local para levantar el workspace: no se versiona
-/start_up.sh
-
-# Script local para apagar la infra de inferencia: no se versiona
-/shut_down_inference_infra.sh
-
 # Configuración local del backend de Terraform: lleva el ID de la cuenta
 /infra/backend.hcl
+/infra/backend.hcl.anterior.*
 
-# Script local para apagar el workspace: no se versiona
-/shut_down.sh
 
 # Logs de corridas descargados localmente: no se versionan
 /logs/
@@ -55,3 +46,6 @@ HANDOFF.md
 
 # Resultados de la prueba de carga
 /tests/performance/results/
+
+# Registros del setup y políticas generadas con el ID de la cuenta (make <sistema>-create)
+/setup/logs/

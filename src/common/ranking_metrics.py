@@ -1,5 +1,5 @@
 """
-Recall@K and NDCG@K of one ranked list against the specialists' benchmark (monitor.md, "Cómo se mide").
+Recall@K and NDCG@K of one ranked list against the specialists' benchmark (docs/monitorizacion.md §4.1).
 
 Pure Python on purpose: the training job, the weekly Lambda and the verification script all import it, and the
 Lambda runs with nothing but the standard library.
