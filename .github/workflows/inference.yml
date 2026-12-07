@@ -1,8 +1,9 @@
-# CI/CD de la inferencia (inference_pipeline_design.md).
+# CI/CD de la inferencia (docs/inferencia.md §5).
 #
 #   Pull request   Tests unitarios.
 #   Push a main    Tests → imagen → integración → push a ECR → Ansible → actualiza runs/production.json.
 #   Manual         Artefactos nuevos o rollback: despliega otro run_id con la imagen actual, sin construir nada.
+#                  Si esa imagen ya no está en ECR (make inference-destroy borra el repositorio), la construye desde main.
 #
 # Si un paso falla, no sigue ni cambia lo que está en producción, y GitHub avisa por correo.
 # El repo es público: los valores sensibles van en secretos, que GitHub oculta en los logs.
@@ -111,17 +112,23 @@ jobs:
             exit 1
           fi
 
+          build=false
           if [[ "$EVENT" == "push" ]]; then
             image_tag="$SHA"
+            build=true
           else
             image_tag="$(jq -r '.image_tag // empty' <<< "$pointer")"
-            if [[ -z "$image_tag" ]]; then
-              echo "::error::runs/production.json no indica qué imagen desplegar."
-              exit 1
+            found="$( [[ -n "$image_tag" ]] && aws ecr batch-get-image --repository-name smartestate-inference \
+              --image-ids imageTag="$image_tag" --query 'length(images)' --output text || echo 0)"
+            if [[ "$found" != "1" ]]; then
+              echo "::notice::La imagen ${image_tag:-de producción} no está en ECR: se construye desde ${SHA}."
+              image_tag="$SHA"
+              build=true
             fi
           fi
 
           {
+            echo "BUILD=$build"
             echo "RUN_ID=$run_id"
             echo "IMAGE_TAG=$image_tag"
             echo "IMAGE=${REGISTRY}/smartestate-inference:${image_tag}"
@@ -134,11 +141,11 @@ jobs:
             | docker login --username AWS --password-stdin "$REGISTRY"
 
       - name: Construir la imagen
-        if: github.event_name == 'push'
+        if: env.BUILD == 'true'
         run: docker build --platform linux/amd64 -f src/inference/Dockerfile -t "$IMAGE" .
 
       - name: Bajar la imagen actual
-        if: github.event_name != 'push'
+        if: env.BUILD != 'true'
         run: docker pull "$IMAGE"
 
       - name: Levantar la imagen
@@ -165,7 +172,7 @@ jobs:
         run: docker rm -f inference-test || true
 
       - name: Subir la imagen a ECR
-        if: github.event_name == 'push'
+        if: env.BUILD == 'true'
         run: docker push "$IMAGE"
 
       - name: Encontrar la instancia
