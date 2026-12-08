@@ -21,7 +21,7 @@ from pydantic import BaseModel
 
 from src.inference import artifacts, recommender
 from src.inference.online_store import JsonDynamoClient, OnlineStore
-from src.ml_pipeline.materialization import online_table_name
+from src.training.model.materialization import online_table_name
 
 
 # One JSON line per request on stdout, which Docker ships to CloudWatch Logs. The monitoring reads it (docs/monitorizacion.md):

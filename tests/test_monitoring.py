@@ -244,7 +244,7 @@ np = pytest.importorskip("numpy")
 
 
 def test_offline_store_hands_the_cascade_plain_python_values():
-    from src.ml_pipeline import benchmark
+    from src.training.model import benchmark
 
     spots = pd.DataFrame({
         "spot_id": [1, 2], "sector_id": [11, 11], "modality_mask": [1, 1], "latitude": [19.0, 19.0],
@@ -262,7 +262,7 @@ def test_offline_store_hands_the_cascade_plain_python_values():
 
 def test_score_run_scores_each_benchmark_spot_the_cascade_knows():
     from src.common.geo_index import GeoIndex
-    from src.ml_pipeline import benchmark
+    from src.training.model import benchmark
 
     km = 1 / 111.2
     spots = pd.DataFrame({

@@ -91,7 +91,7 @@ setup/
 | 02 | Infra | `module.monitoring` |
 | 03 | Correo | Espera a que confirmes la suscripción de SNS (hasta 15 min) |
 
-`monitoring-test`: tráfico sintético (5 min) y `scripts/verify_monitoring.py`.
+`monitoring-test`: tráfico sintético (5 min) y `tests/performance/verify_monitoring.py`.
 
 ## Credenciales de Databricks
 
@@ -175,7 +175,7 @@ INGEST_DATE  INFERENCE_ALLOWED_CIDRS  ALERT_EMAIL
 | Autenticación | Login en el navegador: AWS (SSO), Databricks (OAuth) y GitHub (`gh auth login`) |
 | Repo de un fork | `github_owner`, `github_repository` y `github_subject_prefix` salen de `GITHUB_REPO` y de `gh api repos/<repo>/actions/oidc/customization/sub` |
 | Estado de `infra/uc/` | En S3, clave `uc/terraform.tfstate`. El paso 10 migra una vez el estado local y deja un respaldo `terraform.tfstate.local.*` |
-| URL del workspace | Por `terraform output`: `scripts/workspace_env.sh` la arma para `bundle.sh` |
+| URL del workspace | Por `terraform output`: `bundles/workspace_env.sh` la arma para `bundle.sh` |
 | SSM con SSO | `${aws:username}` no existe con un rol: `SsmMisSesiones` (en `iac-smartestate-inference.json`) usa `ssm:resourceTag/aws:ssmmessages:session-id = ${aws:userid}`, lo que recomienda AWS |
 | `production.json` | Solo lo escribe el workflow `Inference`, y solo si el despliegue quedó sano. El setup elige la corrida y se la pasa |
 | Imagen fuera de ECR | `inference-destroy` borra ECR; el workflow `Inference` manual reconstruye la imagen desde `main` si falta |

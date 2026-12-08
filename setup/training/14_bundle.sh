@@ -6,7 +6,7 @@
 review() {
   check_aws
   tf_init_infra
-  if spin "Validando el bundle de datos" bash "$ROOT/scripts/bundle.sh" data validate; then ok "Bundle de datos: válido"
+  if spin "Validando el bundle de datos" bash "$ROOT/bundles/bundle.sh" data validate; then ok "Bundle de datos: válido"
   else show_log; die "El bundle no es válido (ver el error arriba)."; fi
 }
 

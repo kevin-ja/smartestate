@@ -26,8 +26,8 @@ from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 from pyspark.sql.types import ArrayType, FloatType, LongType, StructField, StructType
 
-from src.common.run_monitor import stage
-from src.data_pipeline.contract.schema import (
+from src.training.common.run_monitor import stage
+from src.training.data.contract.schema import (
     FS_OFFLINE_KEY,
     FS_OFFLINE_SCHEMA,
     NLP_DIM,

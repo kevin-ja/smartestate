@@ -9,7 +9,7 @@ End-to-end check of the monitoring (docs/monitorizacion.md), after synthetic tra
 
 Read-only, except that it invokes the Lambda, which writes its weekly CSV for that window.
 
-    ./ss/bin/python scripts/verify_monitoring.py --start 2026-11-16T15:00:00Z --end 2026-11-16T15:10:00Z
+    ./ss/bin/python tests/performance/verify_monitoring.py --start 2026-11-16T15:00:00Z --end 2026-11-16T15:10:00Z
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from pathlib import Path
 
 import boto3
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root: src.*
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # repo root: src.*
 
 from src.common import ranking_metrics  # noqa: E402
 from src.monitoring import weekly_metrics as wm  # noqa: E402

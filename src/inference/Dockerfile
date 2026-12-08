@@ -19,7 +19,8 @@ RUN pip install --no-cache-dir -r /tmp/requirements.txt
 WORKDIR /app
 COPY src/__init__.py src/__init__.py
 COPY src/common/__init__.py src/common/geo_index.py src/common/
-COPY src/ml_pipeline/__init__.py src/ml_pipeline/materialization.py src/ml_pipeline/
+COPY src/training/__init__.py src/training/
+COPY src/training/model/__init__.py src/training/model/materialization.py src/training/model/
 COPY src/inference/__init__.py src/inference/api.py src/inference/artifacts.py src/inference/online_store.py src/inference/recommender.py src/inference/
 
 RUN useradd --create-home --uid 1000 app

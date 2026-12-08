@@ -12,10 +12,8 @@ name: Training
 on:
   pull_request:
     paths:
-      - src/data_pipeline/**
-      - src/ml_pipeline/**
+      - src/training/**
       - src/common/**
-      - config/**
       - tests/test_training_pipeline.py
       - tests/Dockerfile*
       - bundles/data/**
@@ -23,10 +21,8 @@ on:
   push:
     branches: [main]
     paths:
-      - src/data_pipeline/**
-      - src/ml_pipeline/**
+      - src/training/**
       - src/common/**
-      - config/**
       - tests/test_training_pipeline.py
       - tests/Dockerfile*
       - bundles/data/**
@@ -76,7 +72,7 @@ jobs:
       DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
       DATABRICKS_CLIENT_ID: ${{ vars.DATABRICKS_CICD_CLIENT_ID }}
       DATABRICKS_TOKEN_AUDIENCE: ${{ secrets.DATABRICKS_ACCOUNT_ID }}
-      # Lo mismo que scripts/bundle.sh arma desde .env.
+      # Lo mismo que bundles/bundle.sh arma desde .env.
       BUNDLE_VAR_raw_root: s3://smartestate-lake-${{ secrets.AWS_ACCOUNT_ID }}/raw
       BUNDLE_VAR_ref_root: s3://smartestate-lake-${{ secrets.AWS_ACCOUNT_ID }}/ref
       BUNDLE_VAR_runs_root: s3://smartestate-lake-${{ secrets.AWS_ACCOUNT_ID }}/runs

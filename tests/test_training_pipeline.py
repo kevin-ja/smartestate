@@ -24,10 +24,10 @@ import pytest
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 
-from src.common import run_monitor, spark_probes
-from src.data_pipeline import feature_engineering as fe
-from src.data_pipeline.contract.schema import FS_OFFLINE_SCHEMA, GOLD_SCHEMA, NLP_DIM, TAB_DIMS
-from src.data_pipeline.storage import fs_offline_ddl
+from src.training.common import run_monitor, spark_probes
+from src.training.data import feature_engineering as fe
+from src.training.data.contract.schema import FS_OFFLINE_SCHEMA, GOLD_SCHEMA, NLP_DIM, TAB_DIMS
+from src.training.data.storage import fs_offline_ddl
 
 
 @pytest.fixture(scope="module")
@@ -240,7 +240,7 @@ def test_geo_index_roundtrip(geo_index, tmp_path):
 
 
 def test_kmeans_k_by_silhouette_and_deterministic():
-    modeling = pytest.importorskip("src.ml_pipeline.modeling")
+    modeling = pytest.importorskip("src.training.model.modeling")
     rng = np.random.default_rng(0)
     centers = np.eye(7)[:6] * 10  # six far-apart groups of 10 spots
     vectors = np.vstack([c + rng.normal(scale=0.1, size=(10, 7)) for c in centers])
@@ -269,7 +269,7 @@ def _two_groups(seed=0):
 
 
 def test_spot_without_text_goes_to_its_tab_neighbours():
-    modeling = pytest.importorskip("src.ml_pipeline.modeling")
+    modeling = pytest.importorskip("src.training.model.modeling")
     tabs, texts, tab_a, tab_b = _two_groups()
     # Two spots without text, one next to each group. Zeros would put them in the same place.
     frame = _candidates([*tabs, tab_a, tab_b], [*texts, None, None])
@@ -279,7 +279,7 @@ def test_spot_without_text_goes_to_its_tab_neighbours():
 
 
 def test_spot_without_text_does_not_train_the_model():
-    modeling = pytest.importorskip("src.ml_pipeline.modeling")
+    modeling = pytest.importorskip("src.training.model.modeling")
     tabs, texts, tab_a, _ = _two_groups()
     alone = modeling.cluster_candidates(_candidates(tabs, texts))
     with_extra = modeling.cluster_candidates(_candidates([*tabs, *[tab_a] * 30], [*texts, *[None] * 30]))
@@ -287,7 +287,7 @@ def test_spot_without_text_does_not_train_the_model():
 
 
 def test_spread_counts_rows_with_and_without_text():
-    modeling = pytest.importorskip("src.ml_pipeline.modeling")
+    modeling = pytest.importorskip("src.training.model.modeling")
     tabs, texts, tab_a, _ = _two_groups()
     spread = modeling.cluster_candidates(_candidates([*tabs, tab_a], [*texts, None])).spread["9"]
     assert sum(c["with_text"] for c in spread.values()) == 16
@@ -295,7 +295,7 @@ def test_spread_counts_rows_with_and_without_text():
 
 
 def test_land_clusters_on_text_alone():
-    modeling = pytest.importorskip("src.ml_pipeline.modeling")
+    modeling = pytest.importorskip("src.training.model.modeling")
     _, texts, _, _ = _two_groups()
     result = modeling.cluster_candidates(_candidates(None, texts, sector_id=15))
     assert result.models[15].cluster_centers_.shape[1] == result.pcas[15].n_components_
@@ -303,20 +303,20 @@ def test_land_clusters_on_text_alone():
 
 
 def test_candidate_without_any_vector_aborts():
-    modeling = pytest.importorskip("src.ml_pipeline.modeling")
+    modeling = pytest.importorskip("src.training.model.modeling")
     _, texts, _, _ = _two_groups()
     with pytest.raises(modeling.ModelingError, match="neither tab_vector nor text"):
         modeling.cluster_candidates(_candidates(None, [*texts, None], sector_id=15))
 
 
 def test_sector_with_too_few_rows_aborts():
-    modeling = pytest.importorskip("src.ml_pipeline.modeling")
+    modeling = pytest.importorskip("src.training.model.modeling")
     with pytest.raises(modeling.ModelingError, match="too few"):
         modeling.fit_kmeans(np.eye(4))
 
 
 def test_cluster_id_only_for_candidates(result, gold):
-    modeling = pytest.importorskip("src.ml_pipeline.modeling")
+    modeling = pytest.importorskip("src.training.model.modeling")
     clusters = gold.filter("is_candidate").selectExpr("spot_id", "0 AS cluster_id")
     fs = modeling.with_cluster_id(result.features, clusters)
     assert [(f.name, f.dataType) for f in fs.schema] == [(f.name, f.dataType) for f in FS_OFFLINE_SCHEMA]
@@ -326,7 +326,7 @@ def test_cluster_id_only_for_candidates(result, gold):
 
 
 def test_hyperparameters_match_what_the_kmeans_uses():
-    modeling = pytest.importorskip("src.ml_pipeline.modeling")
+    modeling = pytest.importorskip("src.training.model.modeling")
     assert modeling.hyperparameters() == {
         "kmeans_k_min": 4, "kmeans_k_max": 12, "kmeans_seed": 0, "kmeans_n_init": 10,
         "pca_variances": "0.7,0.8,0.9,0.95",
@@ -334,7 +334,7 @@ def test_hyperparameters_match_what_the_kmeans_uses():
 
 
 def test_text_pca_rows_have_length_one():
-    modeling = pytest.importorskip("src.ml_pipeline.modeling")
+    modeling = pytest.importorskip("src.training.model.modeling")
     text = np.random.default_rng(0).normal(size=(40, 16))
     reduced, pca = modeling.reduce_text(text, 0.9)
     assert reduced.shape == (40, pca.n_components_) and pca.n_components_ < 16
@@ -342,7 +342,7 @@ def test_text_pca_rows_have_length_one():
 
 
 def test_search_picks_a_variance_from_the_grid_and_is_deterministic():
-    modeling = pytest.importorskip("src.ml_pipeline.modeling")
+    modeling = pytest.importorskip("src.training.model.modeling")
     tabs, texts, _, _ = _two_groups()
     first = modeling.cluster_candidates(_candidates(tabs, texts))
     assert first.metrics["pca_variance_sector_9"] in modeling.PCA_VARIANCES
@@ -352,7 +352,7 @@ def test_search_picks_a_variance_from_the_grid_and_is_deterministic():
 
 
 def test_champion_scored_on_the_same_data_reproduces_its_silhouette():
-    modeling = pytest.importorskip("src.ml_pipeline.modeling")
+    modeling = pytest.importorskip("src.training.model.modeling")
     tabs, texts, _, _ = _two_groups()
     frame = _candidates(tabs, texts)
     result = modeling.cluster_candidates(frame)
@@ -362,7 +362,7 @@ def test_champion_scored_on_the_same_data_reproduces_its_silhouette():
 
 
 def test_champion_without_a_model_for_a_sector_cannot_compete():
-    modeling = pytest.importorskip("src.ml_pipeline.modeling")
+    modeling = pytest.importorskip("src.training.model.modeling")
     tabs, texts, _, _ = _two_groups()
     champion = modeling.cluster_candidates(_candidates(tabs, texts))
     land = _candidates(None, texts, sector_id=15)
@@ -370,7 +370,7 @@ def test_champion_without_a_model_for_a_sector_cannot_compete():
 
 
 def test_weighted_silhouette_weights_by_candidates():
-    evaluation = pytest.importorskip("src.ml_pipeline.evaluation")
+    evaluation = pytest.importorskip("src.training.model.evaluation")
     assert evaluation.weighted_silhouette({9: 0.3, 15: 0.1}, {9: 300, 15: 100}) == pytest.approx(0.25)
 
 
@@ -381,12 +381,12 @@ def test_weighted_silhouette_weights_by_candidates():
     (0.20, 0.25, False),    # worse
 ])
 def test_new_run_wins_only_beyond_the_margin(new, champion, expected):
-    evaluation = pytest.importorskip("src.ml_pipeline.evaluation")
+    evaluation = pytest.importorskip("src.training.model.evaluation")
     assert evaluation.wins(new, champion) is expected
 
 
 def test_report_compares_both_runs_on_the_same_weights():
-    evaluation = pytest.importorskip("src.ml_pipeline.evaluation")
+    evaluation = pytest.importorskip("src.training.model.evaluation")
     report = evaluation.report("2", {9: 0.30, 15: 0.10}, {9: 300, 15: 100}, "1", {9: 0.20, 15: 0.10})
     assert report["silhouette_weighted"] == pytest.approx(0.25)
     assert report["champion"] == {"run_id": "1", "silhouette_weighted": pytest.approx(0.175)}
@@ -396,13 +396,13 @@ def test_report_compares_both_runs_on_the_same_weights():
 
 
 def test_report_without_a_comparable_champion_wins():
-    evaluation = pytest.importorskip("src.ml_pipeline.evaluation")
+    evaluation = pytest.importorskip("src.training.model.evaluation")
     assert evaluation.report("2", {9: 0.1}, {9: 10}, None, None)["champion"] is None
     assert evaluation.report("2", {9: 0.1}, {9: 10}, "1", None)["wins"] is True
 
 
 def test_champion_run_id_reads_the_pointer():
-    materialization = pytest.importorskip("src.ml_pipeline.materialization")
+    materialization = pytest.importorskip("src.training.model.materialization")
     assert materialization.champion_run_id('{"run_id": "545586084329394"}') == "545586084329394"
     with pytest.raises(ValueError, match="champion.json"):
         materialization.champion_run_id('{"run_id": "../x"}')
@@ -418,39 +418,39 @@ RUNS_BY_DATE = {"652070532920363": 1.0, "726424880789805": 2.0, "304335789918515
 
 
 def test_cleanup_orders_by_date_not_by_run_id():
-    materialization = pytest.importorskip("src.ml_pipeline.materialization")
+    materialization = pytest.importorskip("src.training.model.materialization")
     assert materialization.to_drop(RUNS_BY_DATE, "", 3) == ["652070532920363", "726424880789805"]
 
 
 def test_cleanup_applies_the_prefix_and_ignores_other_tables():
-    materialization = pytest.importorskip("src.ml_pipeline.materialization")
+    materialization = pytest.importorskip("src.training.model.materialization")
     tables = {f"spots_fs_online_{run}": when for run, when in RUNS_BY_DATE.items()} | {"other": 0.0, "spots_fs_online_x": 0.0}
     assert materialization.to_drop(tables, "spots_fs_online_", 3) == ["spots_fs_online_652070532920363", "spots_fs_online_726424880789805"]
 
 
 def test_cleanup_ignores_folders_that_are_not_runs():
-    materialization = pytest.importorskip("src.ml_pipeline.materialization")
+    materialization = pytest.importorskip("src.training.model.materialization")
     assert materialization.to_drop(RUNS_BY_DATE | {"_probe": 0.0}, "", 3) == ["652070532920363", "726424880789805"]
 
 
 def test_cleanup_keeps_the_latest_champion_besides_the_last_three():
-    materialization = pytest.importorskip("src.ml_pipeline.materialization")
+    materialization = pytest.importorskip("src.training.model.materialization")
     # 726... is the latest champion. 652..., an older champion, gets no protection: the caller only passes the latest.
     assert materialization.to_drop(RUNS_BY_DATE, "", 3, protect={"726424880789805"}) == ["652070532920363"]
 
 
 def test_cleanup_with_a_recent_champion_keeps_only_three():
-    materialization = pytest.importorskip("src.ml_pipeline.materialization")
+    materialization = pytest.importorskip("src.training.model.materialization")
     assert materialization.to_drop(RUNS_BY_DATE, "", 3, protect={"508031956134800"}) == ["652070532920363", "726424880789805"]
 
 
 def test_cleanup_with_keep_five_deletes_nothing_from_five_runs():
-    materialization = pytest.importorskip("src.ml_pipeline.materialization")
+    materialization = pytest.importorskip("src.training.model.materialization")
     assert materialization.to_drop(RUNS_BY_DATE, "", 5) == []
 
 
 def test_cleanup_drops_old_snapshots_but_not_the_live_table():
-    materialization = pytest.importorskip("src.ml_pipeline.materialization")
+    materialization = pytest.importorskip("src.training.model.materialization")
     fs = "smartestate.feature_store_offline.spots_fs_offline"
     prefix = materialization.snapshot_table_name(fs, "")
     tables = {materialization.snapshot_table_name(fs, run): when for run, when in RUNS_BY_DATE.items()} | {fs: 0.0}
@@ -459,25 +459,25 @@ def test_cleanup_drops_old_snapshots_but_not_the_live_table():
 
 @pytest.mark.parametrize("retention", [{}, {"keep_runs": 0}, {"keep_runs": "5"}, {"keep_runs": True}, {"keep_runs": 2.5}])
 def test_keep_runs_aborts_on_a_bad_value(retention):
-    materialization = pytest.importorskip("src.ml_pipeline.materialization")
+    materialization = pytest.importorskip("src.training.model.materialization")
     with pytest.raises(ValueError):
         materialization.keep_runs(retention)
 
 
 def test_keep_runs_reads_the_value():
-    materialization = pytest.importorskip("src.ml_pipeline.materialization")
+    materialization = pytest.importorskip("src.training.model.materialization")
     assert materialization.keep_runs({"keep_runs": 5}) == 5
 
 
 def test_production_run_id_reads_the_pointer():
-    materialization = pytest.importorskip("src.ml_pipeline.materialization")
+    materialization = pytest.importorskip("src.training.model.materialization")
     pointer = '{"run_id": "726424880789805", "image_tag": "abc"}'
     assert materialization.production_run_id(pointer) == "726424880789805"
 
 
 @pytest.mark.parametrize("pointer", ['{"run_id": "../other"}', '{"image_tag": "abc"}', "not json"])
 def test_production_run_id_aborts_on_a_bad_pointer(pointer):
-    materialization = pytest.importorskip("src.ml_pipeline.materialization")
+    materialization = pytest.importorskip("src.training.model.materialization")
     with pytest.raises((ValueError, KeyError)):
         materialization.production_run_id(pointer)
 
@@ -498,7 +498,7 @@ def _fake_dbutils(tree):
 
 
 def test_run_folders_are_dated_by_their_newest_file_at_any_depth(monkeypatch):
-    storage = pytest.importorskip("src.ml_pipeline.storage")
+    storage = pytest.importorskip("src.training.model.storage")
     tree = {
         "runs": [_Entry("runs/100/"), _Entry("runs/_probe/")],
         "runs/100/": [_Entry("runs/100/a.joblib", 5000), _Entry("runs/100/q.parquet/")],
@@ -510,7 +510,7 @@ def test_run_folders_are_dated_by_their_newest_file_at_any_depth(monkeypatch):
 
 
 def test_run_folder_without_a_date_aborts(monkeypatch):
-    storage = pytest.importorskip("src.ml_pipeline.storage")
+    storage = pytest.importorskip("src.training.model.storage")
     tree = {"runs": [_Entry("runs/100/")], "runs/100/": [_Entry("runs/100/a.joblib", 0)]}
     monkeypatch.setattr(storage, "_dbutils", lambda spark: _fake_dbutils(tree))
     with pytest.raises(ValueError, match="No file with a date"):
@@ -518,7 +518,7 @@ def test_run_folder_without_a_date_aborts(monkeypatch):
 
 
 def test_online_key_is_what_publish_table_writes():
-    materialization = pytest.importorskip("src.ml_pipeline.materialization")
+    materialization = pytest.importorskip("src.training.model.materialization")
     assert materialization.online_key(np.int64(501)) == {"_feature_store_internal__primary_keys": "[501]"}
 
 
@@ -531,7 +531,7 @@ def _online_item(materialization, vector):
 
 
 def test_smoke_check_accepts_an_item_equal_to_offline():
-    materialization = pytest.importorskip("src.ml_pipeline.materialization")
+    materialization = pytest.importorskip("src.training.model.materialization")
     vector = [0.1] * materialization.NLP_DIM
     expected = {"spot_id": 501, "cluster_id": 2, "nlp_vector": vector}
     assert materialization.check_item(_online_item(materialization, vector), expected) == []
@@ -552,7 +552,7 @@ def test_smoke_check_accepts_an_item_equal_to_offline():
     ],
 )
 def test_smoke_check_reports_each_problem(change, message):
-    materialization = pytest.importorskip("src.ml_pipeline.materialization")
+    materialization = pytest.importorskip("src.training.model.materialization")
     vector = [0.1] * materialization.NLP_DIM
     expected = {"spot_id": 501, "cluster_id": 2, "nlp_vector": vector}
     errors = materialization.check_item(change(_online_item(materialization, vector)), expected)
@@ -563,17 +563,17 @@ def test_smoke_check_reports_each_problem(change, message):
 
 
 def _clustered_fs(result, gold):
-    modeling = pytest.importorskip("src.ml_pipeline.modeling")
+    modeling = pytest.importorskip("src.training.model.modeling")
     return modeling.with_cluster_id(result.features, gold.filter("is_candidate").selectExpr("spot_id", "0 AS cluster_id"))
 
 
 def test_validate_fs_contract_matches_the_offline_schema():
-    validate_fs = pytest.importorskip("src.ml_pipeline.validate_fs")
+    validate_fs = pytest.importorskip("src.training.model.validate_fs")
     assert validate_fs.EXPECTED_COLUMNS == tuple((f.name, f.dataType.simpleString()) for f in FS_OFFLINE_SCHEMA.fields)
 
 
 def test_validate_fs_passes_a_good_table(result, gold):
-    validate_fs = pytest.importorskip("src.ml_pipeline.validate_fs")
+    validate_fs = pytest.importorskip("src.training.model.validate_fs")
     assert validate_fs.find_errors(_clustered_fs(result, gold)) == []
 
 
@@ -589,12 +589,12 @@ def test_validate_fs_passes_a_good_table(result, gold):
     ],
 )
 def test_validate_fs_reports_each_problem(result, gold, spoil, message):
-    validate_fs = pytest.importorskip("src.ml_pipeline.validate_fs")
+    validate_fs = pytest.importorskip("src.training.model.validate_fs")
     errors = validate_fs.find_errors(spoil(_clustered_fs(result, gold)))
     assert any(message in error for error in errors)
 
 
 def test_validate_fs_aborts(result):
-    validate_fs = pytest.importorskip("src.ml_pipeline.validate_fs")
+    validate_fs = pytest.importorskip("src.training.model.validate_fs")
     with pytest.raises(validate_fs.FsValidationError, match="candidates without cluster_id"):
         validate_fs.validate(result.features)  # as T1 leaves it: cluster_id still null

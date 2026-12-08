@@ -1,5 +1,5 @@
 """
-Validation rules for bronze (src/data_pipeline/README.md, section 5) and gold (section 3).
+Validation rules for bronze (src/training/data/README.md, section 5) and gold (section 3).
 
 Rules are data: a new rule is a new entry here, not new code in ingestion.py or preprocessing.py.
 Conditions are Spark SQL expressions over the layer's column names.

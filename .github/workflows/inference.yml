@@ -14,7 +14,7 @@ on:
     paths:
       - src/inference/**
       - src/common/geo_index.py
-      - src/ml_pipeline/materialization.py
+      - src/training/model/materialization.py
       - src/common/ranking_metrics.py
       - src/monitoring/**
       - tests/test_inference*.py
@@ -26,7 +26,7 @@ on:
     paths:
       - src/inference/**
       - src/common/geo_index.py
-      - src/ml_pipeline/materialization.py
+      - src/training/model/materialization.py
       - src/common/ranking_metrics.py
       - src/monitoring/**
       - tests/test_inference*.py

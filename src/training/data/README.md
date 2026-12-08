@@ -31,9 +31,9 @@ validaciones: si algo aborta, no se escribe nada.
 
 ```bash
 # El workspace y el login de smartestate-dev los deja make training-create (pasos 08 y 12)
-bash scripts/bundle.sh data validate
-bash scripts/bundle.sh data deploy -t dev
-bash scripts/bundle.sh data run data_pipeline -t dev --params ingest_date=2026-09-26
+bash bundles/bundle.sh data validate
+bash bundles/bundle.sh data deploy -t dev
+bash bundles/bundle.sh data run data_pipeline -t dev --params ingest_date=2026-09-26
 ```
 
 - El job corre `unit_tests` → `data_pipeline` (T1) → `modeling` (T2) → `validate_fs` → `materialization` (T3).
@@ -41,15 +41,15 @@ bash scripts/bundle.sh data run data_pipeline -t dev --params ingest_date=2026-0
   (1 nodo `r5d.xlarge`, con el instance profile de DynamoDB).
 - En producción lo despliega y lanza el workflow Training desde `main` (`docs/entrenamiento.md` §5.4).
 - `ingest_date` toma por defecto la fecha del run; `--params` la fija para reprocesar.
-- `scripts/bundle.sh` toma la URL del workspace y el SP de los jobs de `terraform output`, y el bucket de
+- `bundles/bundle.sh` toma la URL del workspace y el SP de los jobs de `terraform output`, y el bucket de
   `AWS_ACCOUNT_ID` en `.env`, solo para ese proceso. Fija el perfil `smartestate-dev`: sin él, el CLI usaría el
   `default_profile`, que es el SP de IaC (admin de cuenta).
 
 **Correr la ingesta desde un notebook** (desarrollo, en la Git folder; no escribe nada):
 
 ```python
-from src.data_pipeline import ingestion
-from src.data_pipeline.contract.schema import RAW_ATTRIBUTES_COLUMNS, RAW_SPOTS_COLUMNS
+from src.training.data import ingestion
+from src.training.data.contract.schema import RAW_ATTRIBUTES_COLUMNS, RAW_SPOTS_COLUMNS
 folder = "s3://smartestate-lake-<cuenta>/raw/ingest_date=2026-09-26"
 ingested = ingestion.transform(ingestion.extract(spark, f"{folder}/data.csv", RAW_SPOTS_COLUMNS),
                                ingestion.extract(spark, f"{folder}/data_at.csv", RAW_ATTRIBUTES_COLUMNS))

@@ -1,7 +1,7 @@
 # Paso: Prueba de punta a punta
 #
 # Tráfico sintético contra la API (tests/performance/smoke.py: 2 usuarios, 5 min, 90 % de clics del benchmark) y luego
-# scripts/verify_monitoring.py: que cada clic dejó su línea en el log, que la Lambda semanal da lo mismo que el cálculo
+# tests/performance/verify_monitoring.py: que cada clic dejó su línea en el log, que la Lambda semanal da lo mismo que el cálculo
 # local y que producción coincide con el entrenamiento. Escribe el CSV semanal de esa ventana; no cambia nada más.
 . "$(dirname "${BASH_SOURCE[0]}")/../common/step.sh"
 
@@ -32,7 +32,7 @@ apply() {
     || die "El tráfico sintético falló (ver el resumen arriba)."
   end="$(utc_now)"
   info "Comprobando el monitoreo sobre $start → $end (espera $((SETTLE / 60)) min a que lleguen los logs)."
-  "$ROOT/ss/bin/python" "$ROOT/scripts/verify_monitoring.py" --start "$start" --end "$end" \
+  "$ROOT/ss/bin/python" "$ROOT/tests/performance/verify_monitoring.py" --start "$start" --end "$end" \
     --profile "$AWS_PROFILE" --region "$REGION" --settle-seconds "$SETTLE" || die "El monitoreo no pasó la comprobación (ver arriba)."
 }
 

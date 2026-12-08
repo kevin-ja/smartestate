@@ -139,7 +139,7 @@ otro sector.
   K-means del entrenamiento), el puntaje del resto de ese grupo se multiplica por 0.85.
 
 Los valores (radios, mínimos, topes, pesos, `f(r)` y 0.85) son iniciales, por calibrar. Los de 3A a 3C viven en
-`config/reranker_params.yml`. Los del filtro 1, en `src/inference/recommender.py`.
+`src/training/config/reranker_params.yml`. Los del filtro 1, en `src/inference/recommender.py`.
 
 ### 4.2. Cómo está construido el pipeline
 

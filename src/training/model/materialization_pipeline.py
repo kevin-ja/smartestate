@@ -31,14 +31,14 @@ import mlflow.data
 import yaml
 from pyspark.sql import SparkSession
 
-from src.common import logs, run_monitor
-from src.common.run_monitor import stage
-from src.common.tracking import move_champion_tag, start_run
-from src.ml_pipeline import evaluation, materialization, online_store, storage
+from src.training.common import logs, run_monitor
+from src.training.common.run_monitor import stage
+from src.training.common.tracking import move_champion_tag, start_run
+from src.training.model import evaluation, materialization, online_store, storage
 
 logger = logging.getLogger(__name__)
 
-RETENTION = Path(__file__).resolve().parents[2] / "config" / "retention.yml"
+RETENTION = Path(__file__).resolve().parents[1] / "config" / "retention.yml"
 
 
 class SmokeTestError(Exception):

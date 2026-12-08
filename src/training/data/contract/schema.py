@@ -7,7 +7,7 @@ Two parts per CSV:
   - *_FIELDS: the columns that survive into bronze, with final name, type and parsing format.
 
 Formats: "number" (strip thousands separator), "coordinate" (hemisphere to sign),
-"date" (MMMM d, yyyy), "text" (as is). See src/data_pipeline/README.md, section 3.
+"date" (MMMM d, yyyy), "text" (as is). See src/training/data/README.md, section 3.
 """
 
 from __future__ import annotations

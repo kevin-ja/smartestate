@@ -28,11 +28,11 @@ import mlflow.data
 import pyspark
 from pyspark.sql import SparkSession
 
-from src.common import logs, run_monitor, spark_probes
-from src.common.run_monitor import stage
-from src.common.tracking import log_environment, start_run
-from src.data_pipeline import cleaning, feature_engineering, ingestion, preprocessing, storage
-from src.data_pipeline.contract.schema import RAW_ATTRIBUTES_COLUMNS, RAW_SPOTS_COLUMNS, TAB_DIMS
+from src.training.common import logs, run_monitor, spark_probes
+from src.training.common.run_monitor import stage
+from src.training.common.tracking import log_environment, start_run
+from src.training.data import cleaning, feature_engineering, ingestion, preprocessing, storage
+from src.training.data.contract.schema import RAW_ATTRIBUTES_COLUMNS, RAW_SPOTS_COLUMNS, TAB_DIMS
 
 logger = logging.getLogger(__name__)
 
@@ -147,7 +147,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--git-commit", required=True, help="${bundle.git.commit}: code the bundle was deployed from")
     parser.add_argument(
         "--spark-probes", choices=("true", "false"), default="false",
-        help="After T1 finishes, run the diagnostic experiments of src/common/spark_probes.py",
+        help="After T1 finishes, run the diagnostic experiments of src/training/common/spark_probes.py",
     )
     args = parser.parse_args(argv)
 

@@ -97,7 +97,7 @@ delete_vpcs() {
   for attempt in 1 2 3 4; do
     VPCS="$(databricks_vpcs)"
     [ -n "$VPCS" ] || { ok "VPCs de Databricks borradas"; return; }
-    spin "Borrando VPCs huérfanas (intento $attempt)" bash "$ROOT/scripts/delete_orphan_vpcs.sh"
+    spin "Borrando VPCs huérfanas (intento $attempt)" bash "$ROOT/setup/training/delete_orphan_vpcs.sh"
     # Los endpoints se borran en segundo plano y dejan DependencyViolation en subnets y VPC.
     if [ "$attempt" -lt 4 ] && [ -n "$(databricks_vpcs)" ]; then info "AWS suelta los endpoints: se reintenta en 45 s."; sleep 45; fi
   done

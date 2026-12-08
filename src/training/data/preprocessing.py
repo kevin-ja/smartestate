@@ -3,7 +3,7 @@ Stage 3 · Preprocessing: silver -> gold (both in memory).
 
     Schema -> Text -> Security -> Floor -> Domains -> Validation
 
-Design in src/data_pipeline/README.md, section 3. Gold is readable business data with nothing
+Design in src/training/data/README.md, section 3. Gold is readable business data with nothing
 model-specific: no scaling, no embeddings (those are feature_engineering.py). Never drops a row.
 Functions take and return Spark DataFrames, do not print, do not mutate their input and do no I/O.
 """
@@ -15,8 +15,8 @@ from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 from pyspark.sql.types import ArrayType, StringType, StructType
 
-from src.data_pipeline.contract.rules import GOLD_DOMAINS
-from src.data_pipeline.contract.schema import GOLD_SCHEMA, SILVER_SCHEMA
+from src.training.data.contract.rules import GOLD_DOMAINS
+from src.training.data.contract.schema import GOLD_SCHEMA, SILVER_SCHEMA
 
 # Joins title and description. Without a description, text is the title alone (concat_ws skips nulls).
 TEXT_SEPARATOR = ". "

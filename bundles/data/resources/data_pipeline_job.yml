@@ -42,7 +42,7 @@ resources:
         - task_key: unit_tests
           job_cluster_key: jobs
           spark_python_task:
-            python_file: ../../../src/data_pipeline/jobs/run_tests.py
+            python_file: ../../../src/training/data/jobs/run_tests.py
           libraries: &libraries
             # torch CPU: la rueda de PyPI trae CUDA (~2 GB) que un nodo sin GPU no usa.
             - pypi:
@@ -70,7 +70,7 @@ resources:
             - task_key: unit_tests
           job_cluster_key: jobs
           spark_python_task:
-            python_file: ../../../src/data_pipeline/jobs/run_data_pipeline.py
+            python_file: ../../../src/training/data/jobs/run_data_pipeline.py
             parameters:
               - --run-id
               - "{{job.run_id}}"
@@ -99,7 +99,7 @@ resources:
             - task_key: data_pipeline
           job_cluster_key: jobs
           spark_python_task:
-            python_file: ../../../src/ml_pipeline/jobs/run_modeling.py
+            python_file: ../../../src/training/model/jobs/run_modeling.py
             parameters:
               - --run-id
               - "{{job.run_id}}"
@@ -120,7 +120,7 @@ resources:
             - task_key: modeling
           job_cluster_key: jobs
           spark_python_task:
-            python_file: ../../../src/ml_pipeline/jobs/run_validate_fs.py
+            python_file: ../../../src/training/model/jobs/run_validate_fs.py
             parameters:
               - --fs-table
               - ${var.catalog}.feature_store_offline.spots_fs_offline
@@ -131,7 +131,7 @@ resources:
             - task_key: validate_fs
           job_cluster_key: jobs
           spark_python_task:
-            python_file: ../../../src/ml_pipeline/jobs/run_materialization.py
+            python_file: ../../../src/training/model/jobs/run_materialization.py
             parameters:
               - --run-id
               - "{{job.run_id}}"

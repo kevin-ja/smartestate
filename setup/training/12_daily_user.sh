@@ -1,7 +1,7 @@
 # Paso: Usuario diario
 #
 # Login del usuario diario (DBX_DAILY_USER_EMAIL, no admin) en el workspace actual: perfil smartestate-dev, el que
-# usa scripts/bundle.sh. Cada workspace nuevo pide un login nuevo.
+# usa bundles/bundle.sh. Cada workspace nuevo pide un login nuevo.
 . "$(dirname "${BASH_SOURCE[0]}")/../common/step.sh"
 
 HOST=""

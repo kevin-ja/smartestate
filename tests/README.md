@@ -42,7 +42,7 @@ Para encontrar errores del código en segundos y gratis, antes de pagar un clust
 - **T2, en una línea:** ubica 5 spots inventados alrededor de un clic y revisa que solo salgan los cercanos,
   del mismo tipo y con la misma modalidad; además, que los grupos del K-means salgan bien y siempre iguales.
 - **T3, en una línea:** le da una lista de corridas viejas y revisa que se borren las correctas y queden las
-  N más nuevas (los tests usan N = 3; en producción es `keep_runs: 5`, `config/retention.yml`).
+  N más nuevas (los tests usan N = 3; en producción es `keep_runs: 5`, `src/training/config/retention.yml`).
 - **Lo que no se prueba aquí:** publicar en DynamoDB y leer de vuelta. Eso necesita AWS real y se revisa
   en cada corrida, dentro del código.
 

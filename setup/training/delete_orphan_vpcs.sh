@@ -2,7 +2,7 @@
 # Borra las VPCs que Databricks deja al destruir un workspace (etiqueta databricks-WorkerEnvId(...)).
 # Si se acumulan, el próximo `terraform apply` falla: AWS permite 5 VPCs por región.
 #
-# Uso (después del destroy, perfil smartestate):  bash scripts/delete_orphan_vpcs.sh
+# Uso (después del destroy, perfil smartestate):  bash setup/training/delete_orphan_vpcs.sh
 #
 # Seguro de repetir: solo borra lo que queda. Salta toda VPC con interfaces de red (un workspace o un
 # NAT vivo). Los endpoints se borran en segundo plano: si da DependencyViolation, esperar 2 min y repetir.

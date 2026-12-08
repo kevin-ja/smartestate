@@ -141,11 +141,11 @@ Define **qué pasos corren y en qué orden**. Está en `bundles/data/resources/d
 (Databricks): la definición del job como archivo) y encadena cinco scripts, cada uno en su propia task del mismo
 cluster (Databricks):
 
-1. `src/data_pipeline/jobs/run_tests.py`
-2. `src/data_pipeline/jobs/run_data_pipeline.py` (T1)
-3. `src/ml_pipeline/jobs/run_modeling.py` (T2)
-4. `src/ml_pipeline/jobs/run_validate_fs.py`
-5. `src/ml_pipeline/jobs/run_materialization.py` (T3)
+1. `src/training/data/jobs/run_tests.py`
+2. `src/training/data/jobs/run_data_pipeline.py` (T1)
+3. `src/training/model/jobs/run_modeling.py` (T2)
+4. `src/training/model/jobs/run_validate_fs.py`
+5. `src/training/model/jobs/run_materialization.py` (T3)
 
 Cada task corre solo si la anterior terminó bien. Todas reciben el mismo `run_id`: el `job.run_id` (Databricks).
 
@@ -163,19 +163,19 @@ uno por sector. La inferencia no lo usa: lee las features ya calculadas.
 | Pieza | Tipo | Dónde vive |
 |---|---|---|
 | Orquestación (job) | Código | `bundles/data/` (repo; se despliega en Databricks) |
-| Ingesta, limpieza, preprocesamiento y FE | Código | `src/data_pipeline/` (repo) |
-| Modelado, validación y materialización | Código | `src/ml_pipeline/` (repo) |
-| Parámetros del re-ranker y retención | Configuración | `config/reranker_params.yml`, `config/retention.yml` (repo) |
+| Ingesta, limpieza, preprocesamiento y FE | Código | `src/training/data/` (repo) |
+| Modelado, validación y materialización | Código | `src/training/model/` (repo) |
+| Parámetros del re-ranker y retención | Configuración | `src/training/config/reranker_params.yml`, `src/training/config/retention.yml` (repo) |
 | Preparador del vector tabular (por sector) | Artefacto `PipelineModel` | MLflow (Databricks) |
 | K-means y PCA (por sector) | Artefactos `kmeans.joblib`, `pca.joblib` | `runs/<run_id>/` (S3 (AWS)) |
 | GeoIndex | Artefacto `geo_index.joblib` | `runs/<run_id>/` (S3 (AWS)) |
-| Parámetros del re-ranker | Artefacto `reranker_params.json` (copia de `config/`) | `runs/<run_id>/` (S3 (AWS)) |
+| Parámetros del re-ranker | Artefacto `reranker_params.json` (copia de `src/training/config/`) | `runs/<run_id>/` (S3 (AWS)) |
 
 **Puntos clave**
 
 - La inferencia solo carga `geo_index.joblib` y `reranker_params.json` (S3 (AWS)). El K-means no se carga: su resultado, el `cluster_id`, ya viene en DynamoDB (AWS).
 - La clase `GeoIndex` vive en `src/common/geo_index.py`. Si se mueve o se renombra, hay que volver a entrenar: joblib guarda esa ruta.
-- Los parámetros del re-ranker se cambian solo en `config/` y exigen una corrida nueva.
+- Los parámetros del re-ranker se cambian solo en `src/training/config/` y exigen una corrida nueva.
 
 ### 4.2. T1 · data_pipeline
 
@@ -258,7 +258,7 @@ Revisa la tabla ya escrita (`spots_fs_offline`, Databricks) con los datos reales
 
 - **Almacenamiento:** cada corrida en `runs/<run_id>/` (S3 (AWS)) y su tabla en DynamoDB (AWS). MLflow (Databricks) solo guarda la ruta, porque se pierde con el workspace.
 - **Serialización** (guardar el modelo en un archivo para usarlo después): K-means, PCA y GeoIndex en joblib; parámetros y métricas en JSON.
-- **Retención:** se conservan las últimas 5 corridas (`config/retention.yml`), además del champion y la de producción, en S3 (AWS), DynamoDB (AWS) y las copias congeladas (Databricks).
+- **Retención:** se conservan las últimas 5 corridas (`src/training/config/retention.yml`), además del champion y la de producción, en S3 (AWS), DynamoDB (AWS) y las copias congeladas (Databricks).
 - **Criterios para promover:** automático. La corrida pasa a champion (`runs/champion.json`, S3 (AWS)) si su silhouette ponderado supera al del champion por más de 0,01, medidos sobre los mismos candidatos. El pase a producción (`runs/production.json`, S3 (AWS)) es manual (`make inference-deploy RUN_ID=…`) y lo hace una persona; volver atrás es desplegar otro `run_id`.
 - **Pendiente:** la evaluación solo mide el K-means, no el re-ranker, y los artefactos no tienen checksum.
 

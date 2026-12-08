@@ -67,7 +67,7 @@ los clics a inmuebles de `ref/benchmark/benchmark.csv`.
 start=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 ./ss/bin/locust -f tests/performance/smoke.py --host "$HOST" --headless -u 2 -r 1 --run-time 5m
 end=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-./ss/bin/python scripts/verify_monitoring.py --start "$start" --end "$end"
+./ss/bin/python tests/performance/verify_monitoring.py --start "$start" --end "$end"
 ```
 
 El script comprueba el log, que la Lambda dé lo mismo que el cálculo local y que producción coincida con

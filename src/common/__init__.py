@@ -1,1 +1,1 @@
-"""Shared code for both pipelines: paths, parquet I/O, logging. Imports from neither pipeline."""
+"""Code shared by the systems: GeoIndex (training and inference) and ranking metrics (training and monitoring)."""

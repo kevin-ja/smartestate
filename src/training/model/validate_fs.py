@@ -15,11 +15,11 @@ import logging
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
-from src.common import logs
+from src.training.common import logs
 
 logger = logging.getLogger(__name__)
 
-# Copied, not imported: ml_pipeline never imports data_pipeline. A test keeps it equal to FS_OFFLINE_SCHEMA.
+# Copied, not imported: training/model never imports training/data. A test keeps it equal to FS_OFFLINE_SCHEMA.
 EXPECTED_COLUMNS = (
     ("spot_id", "bigint"),
     ("sector_id", "int"),

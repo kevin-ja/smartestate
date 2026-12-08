@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Corre `databricks bundle <args>` sobre el bundle de un pipeline (bundles/<pipeline>/), con el
-# host y las variables del lake solo para este proceso (scripts/workspace_env.sh). Así nunca queda
+# host y las variables del lake solo para este proceso (bundles/workspace_env.sh). Así nunca queda
 # un DATABRICKS_* exportado en la terminal donde corre Terraform.
 #
-# Uso:  bash scripts/bundle.sh data validate
-#       bash scripts/bundle.sh data deploy -t dev
-#       bash scripts/bundle.sh data run data_pipeline -t dev --params ingest_date=2026-09-26
+# Uso:  bash bundles/bundle.sh data validate
+#       bash bundles/bundle.sh data deploy -t dev
+#       bash bundles/bundle.sh data run data_pipeline -t dev --params ingest_date=2026-09-26
 set -euo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 
-pipeline="${1:?Uso: bash scripts/bundle.sh <pipeline> <args de databricks bundle>}"
+pipeline="${1:?Uso: bash bundles/bundle.sh <pipeline> <args de databricks bundle>}"
 shift
 bundle_dir="$repo/bundles/$pipeline"
 [[ -f "$bundle_dir/databricks.yml" ]] || { echo "No existe $bundle_dir/databricks.yml" >&2; exit 1; }
@@ -21,7 +21,7 @@ if [[ "${1:-}" == "deploy" && -n "$(git -C "$repo" status --porcelain)" ]]; then
   exit 1
 fi
 
-. "$repo/scripts/workspace_env.sh"
+. "$repo/bundles/workspace_env.sh"
 export BUNDLE_VAR_raw_root="$lake/raw"
 export BUNDLE_VAR_ref_root="$lake/ref"
 export BUNDLE_VAR_runs_root="$lake/runs"

@@ -1,5 +1,5 @@
 """
-Job entrypoint for T3 · materialization (bundles/data/resources/data_pipeline_job.yml).
+Job entrypoint for the validate_fs task (bundles/data/resources/data_pipeline_job.yml).
 
 Same bundle-root lookup as run_modeling.py: a spark_python_task exec()s this file.
 """
@@ -14,14 +14,14 @@ def _bundle_root() -> Path:
     for start in filter(None, starts):
         path = Path(start).resolve()
         for folder in (path, *path.parents):
-            if (folder / "src" / "ml_pipeline").is_dir():
+            if (folder / "src" / "training" / "model").is_dir():
                 return folder
     raise RuntimeError(f"Bundle root not found from {starts}")
 
 
 sys.path.insert(0, str(_bundle_root()))
 
-from src.ml_pipeline import materialization_pipeline  # noqa: E402
+from src.training.model import validate_fs  # noqa: E402
 
 if __name__ == "__main__":
-    materialization_pipeline.main()
+    validate_fs.main()

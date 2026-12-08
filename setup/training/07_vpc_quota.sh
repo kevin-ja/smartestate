@@ -1,7 +1,7 @@
 # Paso: Cupo de VPCs
 #
 # AWS permite 5 VPCs por región y el workspace crea una. Si no hay espacio, borra las VPCs huérfanas que dejan los
-# workspaces destruidos (scripts/delete_orphan_vpcs.sh). Nunca toca una VPC con interfaces de red vivas.
+# workspaces destruidos (setup/training/delete_orphan_vpcs.sh). Nunca toca una VPC con interfaces de red vivas.
 . "$(dirname "${BASH_SOURCE[0]}")/../common/step.sh"
 
 VPC_LIMIT=5
@@ -20,7 +20,7 @@ review() {
 apply() {
   local attempt
   for attempt in 1 2; do
-    spin "Borrando VPCs huérfanas de Databricks (intento $attempt)" bash "$ROOT/scripts/delete_orphan_vpcs.sh"
+    spin "Borrando VPCs huérfanas de Databricks (intento $attempt)" bash "$ROOT/setup/training/delete_orphan_vpcs.sh"
     spin "Contando VPCs en $REGION" count_vpcs && [ "$(tail -n 1 "$LOG")" -lt "$VPC_LIMIT" ] && return
     # Los endpoints se borran en segundo plano: la segunda pasada suele terminar el trabajo.
     if [ "$attempt" -eq 1 ]; then info "AWS termina de borrar los endpoints: se reintenta en 2 min."; sleep 120; fi

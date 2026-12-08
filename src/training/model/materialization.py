@@ -1,7 +1,7 @@
 """
 T3 · Materialization logic, with no I/O (docs/entrenamiento.md §4.5): which runs to delete and the smoke test's checks.
 
-Cleanup rule (P31, Kevin 2026-11-04; N from config/retention.yml since 2026-11-08), the same in S3, DynamoDB
+Cleanup rule (P31, Kevin 2026-11-04; N from src/training/config/retention.yml since 2026-11-08), the same in S3, DynamoDB
 and the Spots FS offline clones:
     keep the last N runs + the champion (runs/champion.json) + the run in production. Older champions are deleted
     like any other run.
@@ -34,7 +34,7 @@ def snapshot_table_name(fs_table: str, run_id: str) -> str:
 
 
 def keep_runs(retention: Mapping[str, Any]) -> int:
-    """keep_runs of config/retention.yml. Aborts on anything but a positive integer: cleanup deletes."""
+    """keep_runs of src/training/config/retention.yml. Aborts on anything but a positive integer: cleanup deletes."""
     keep = retention.get("keep_runs")
     if not isinstance(keep, int) or isinstance(keep, bool) or keep < 1:
         raise ValueError(f"retention.yml: keep_runs must be a positive integer, got {keep!r}")

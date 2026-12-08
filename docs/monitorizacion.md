@@ -210,7 +210,7 @@ A mano se puede invocar la Lambda con `{"start": ISO, "end": ISO}` para medir cu
 - **Validaciones automáticas:** los tests del monitoreo (`tests/test_monitoring.py`) corren en el workflow `Inference` (GitHub), en cada PR y push que toque `src/monitoring/` o `src/common/ranking_metrics.py`.
 - **Pruebas:** la función de métricas con casos calculados a mano, el cruce con el benchmark, el reporte, el ratio y el caso de respuesta vacía.
 - **Despliegue:** manual, con `make monitoring-create`. El workflow `Infra` (GitHub) no lo cubre: solo aplica `module.inference_service`.
-- **Prueba de punta a punta:** `make monitoring-test`: tráfico sintético (`tests/performance/smoke.py`) y `scripts/verify_monitoring.py`.
+- **Prueba de punta a punta:** `make monitoring-test`: tráfico sintético (`tests/performance/smoke.py`) y `tests/performance/verify_monitoring.py`.
 
 ### 5.5. Gestión de artefactos y modelos
 
@@ -231,7 +231,7 @@ Levanta el sistema desde cero con un comando. La lógica vive en `setup/monitori
 |---|---|
 | `make monitoring-check` | Revisa qué está listo y qué falta. Solo lee |
 | `make monitoring-create` | Crea lo que falte, en 3 pasos: requisitos, `module.monitoring` y la confirmación del correo de SNS (espera a que hagas clic en *Confirm subscription*) |
-| `make monitoring-test` | Opcional, ~9 min: tráfico sintético y `scripts/verify_monitoring.py` (log, Lambda semanal y producción vs entrenamiento) |
+| `make monitoring-test` | Opcional, ~9 min: tráfico sintético y `tests/performance/verify_monitoring.py` (log, Lambda semanal y producción vs entrenamiento) |
 | `make monitoring-destroy` | Destruye el monitoreo. Siempre antes de `make inference-destroy` |
 
 **Paso a paso:** `make monitoring-check` → `make monitoring-create` → confirmar el correo → `make monitoring-test` →

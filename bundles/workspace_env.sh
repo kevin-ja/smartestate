@@ -1,4 +1,4 @@
-# Se carga con `.` desde scripts/bundle.sh. Exporta, solo para ese proceso, el host del workspace
+# Se carga con `.` desde bundles/bundle.sh. Exporta, solo para ese proceso, el host del workspace
 # y las rutas del lake. La URL cambia en cada workspace nuevo: se lee de `terraform output`, nunca de .env.
 # De .env solo se leen AWS_ACCOUNT_ID y AWS_PROFILE (sin ejecutar el archivo).
 

@@ -15,7 +15,7 @@ def _bundle_root() -> Path:
     for start in filter(None, starts):
         path = Path(start).resolve()
         for folder in (path, *path.parents):
-            if (folder / "src" / "data_pipeline").is_dir():
+            if (folder / "src" / "training" / "data").is_dir():
                 return folder
     raise RuntimeError(f"Bundle root not found from {starts}")
 

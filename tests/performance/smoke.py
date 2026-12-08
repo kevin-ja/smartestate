@@ -3,7 +3,7 @@ Synthetic traffic to check the monitoring end to end (docs/monitorizacion.md): a
 
 Same visitor as locustfile.py, but 90 % of the clicks go to spots of ref/benchmark/benchmark.csv, so the weekly
 metrics have something to score, and the rest to spots outside it, so the coverage is tested too. The 10 % of
-unknown spot_ids (404) stays. Afterwards, scripts/verify_monitoring.py checks the log and the Lambda.
+unknown spot_ids (404) stays. Afterwards, tests/performance/verify_monitoring.py checks the log and the Lambda.
 
     ./ss/bin/locust -f tests/performance/smoke.py --host "$HOST" --headless -u 2 -r 1 --run-time 5m
 """

@@ -3,7 +3,7 @@ Stage 0 · Ingestion: raw CSVs -> bronze (in memory) + quarantine.
 
     Extract -> Schema -> Parsing -> Join + projection -> Validation
 
-Design in src/data_pipeline/README.md. Functions take and return Spark DataFrames, do not print and
+Design in src/training/data/README.md. Functions take and return Spark DataFrames, do not print and
 do not mutate their input; only `extract` reads. Writing is done by pipeline.py through storage.py.
 """
 
@@ -14,14 +14,14 @@ from dataclasses import dataclass, field
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
-from src.data_pipeline.contract.rules import (
+from src.training.data.contract.rules import (
     JOIN_MIN_MATCH,
     KEY_COLUMN,
     NULL_RATE_TOLERANCE,
     QUARANTINE_RULES,
     load_null_baseline,
 )
-from src.data_pipeline.contract.schema import (
+from src.training.data.contract.schema import (
     ATTRIBUTES_FIELDS,
     BRONZE_SCHEMA,
     SPOTS_FIELDS,

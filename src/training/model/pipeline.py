@@ -30,15 +30,15 @@ import pandas as pd
 import yaml
 from pyspark.sql import SparkSession
 
-from src.common import logs, run_monitor
-from src.common.run_monitor import stage
-from src.common.tracking import log_environment, start_run
+from src.training.common import logs, run_monitor
+from src.training.common.run_monitor import stage
+from src.training.common.tracking import log_environment, start_run
 from src.common import ranking_metrics
-from src.ml_pipeline import benchmark, evaluation, materialization, modeling, storage
+from src.training.model import benchmark, evaluation, materialization, modeling, storage
 
 logger = logging.getLogger(__name__)
 
-RERANKER_PARAMS = Path(__file__).resolve().parents[2] / "config" / "reranker_params.yml"
+RERANKER_PARAMS = Path(__file__).resolve().parents[1] / "config" / "reranker_params.yml"
 LOCAL_DIR = Path("/local_disk0/smartestate/modeling")
 BENCHMARK_PATH = "benchmark/benchmark.csv"  # under ref/, uploaded by hand (docs/monitorizacion.md)
 

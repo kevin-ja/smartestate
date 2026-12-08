@@ -19,7 +19,7 @@ import urllib3
 from botocore.auth import SigV4Auth
 from botocore.awsrequest import AWSRequest
 
-from src.ml_pipeline.materialization import ONLINE_KEY_ATTRIBUTE, online_key
+from src.training.model.materialization import ONLINE_KEY_ATTRIBUTE, online_key
 
 log = logging.getLogger(__name__)
 

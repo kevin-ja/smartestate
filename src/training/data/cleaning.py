@@ -3,7 +3,7 @@ Stage 2 · Cleaning: bronze -> silver (both in memory).
 
     Schema -> Sector -> Candidates -> State -> Outliers -> Validation
 
-Design in src/data_pipeline/README.md. Corrects values and applies business rules; never drops a
+Design in src/training/data/README.md. Corrects values and applies business rules; never drops a
 row, it flags. Functions take and return Spark DataFrames, do not print and do not mutate their
 input; only `read_catalog` reads.
 """
@@ -14,7 +14,7 @@ from pyspark.sql import DataFrame, SparkSession, Window
 from pyspark.sql import functions as F
 from pyspark.sql.types import StructType
 
-from src.data_pipeline.contract.schema import BRONZE_SCHEMA, SILVER_SCHEMA
+from src.training.data.contract.schema import BRONZE_SCHEMA, SILVER_SCHEMA
 
 # D1: the dictionary declares 12 -> Retail; the data carries 13 and no 12. Reversible through
 # sector_id_original.

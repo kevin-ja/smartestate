@@ -11,7 +11,7 @@ from pathlib import Path
 
 from pyspark.sql import DataFrame, SparkSession
 
-from src.data_pipeline.contract.schema import FS_OFFLINE_KEY, FS_OFFLINE_SCHEMA
+from src.training.data.contract.schema import FS_OFFLINE_KEY, FS_OFFLINE_SCHEMA
 
 
 def write_quarantine(df: DataFrame, path: str) -> None:
