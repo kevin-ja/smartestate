@@ -85,7 +85,7 @@ Se escribe en `contract/schema.py`, en dos partes:
 2. **Schema destino** (`StructType`): nombre final, tipo y nulabilidad.
 
 Sobreviven **25 columnas, `spot_id` incluido**: 18 de `data.csv` y 7 de `data_at.csv`
-(lista en `EDA.md` · Apéndice). Las 7 descartadas solo se revisan en el header.
+(lista en `contract/schema.py`). Las 7 descartadas solo se revisan en el header.
 
 | CSV | Nombre final | Tipo |
 |---|---|---|
@@ -122,7 +122,7 @@ tipo es cada columna.
 
 - **Solo funciones nativas de Spark** (`regexp_replace`, `try_cast`, `try_to_timestamp`), sin UDFs:
   más rápido, y las `try_*` se comportan igual con ANSI encendido o apagado.
-- **Si un valor no parsea, se aborta** (contrato de `EDA.md`). Fallo = valor original no vacío que
+- **Si un valor no parsea, se aborta.** Fallo = valor original no vacío que
   queda `null`. El error dice columna, cuántos y 3 ejemplos.
 - **No se limpia nada**: ni `trim`, ni normalización, ni rangos o categorías. Eso es `silver`/`gold`.
 - `spot_id` trae coma en **los dos** CSV (`"20,215"`): el join va después del parseo.

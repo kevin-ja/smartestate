@@ -413,7 +413,7 @@ def test_champion_run_id_reads_the_pointer():
 # publish_table and the real GetItem (plan 4.3) need AWS: they are runtime checks, not here.
 
 
-# The real run_ids and order of runs 1-5 (data_pipeline.md): the number does not follow the date.
+# The real run_ids and order of runs 1-5: the number does not follow the date.
 RUNS_BY_DATE = {"652070532920363": 1.0, "726424880789805": 2.0, "304335789918515": 3.0, "508031956134800": 4.0, "669016108687066": 5.0}
 
 

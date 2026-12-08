@@ -30,7 +30,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 
 SECTOR_NAMES = {9: "Industrial", 11: "Office", 13: "Retail", 15: "Land"}
-COMPLEX_TYPE_ID = 2  # never a candidate in the system (EDA.md, Nivel 1)
+COMPLEX_TYPE_ID = 2  # never a candidate in the system (docs/inferencia.md §4.1)
 AREA_TOLERANCE = (0.8, 1.2)  # ±20 % (criterios.txt, Fase de Eliminación por Reglas Duras)
 RADII_KM = (1.0, 3.0, 10.0, 50.0)
 MIN_POOL = 10

@@ -175,7 +175,7 @@ INGEST_DATE  INFERENCE_ALLOWED_CIDRS  ALERT_EMAIL
 | Autenticación | Login en el navegador: AWS (SSO), Databricks (OAuth) y GitHub (`gh auth login`) |
 | Repo de un fork | `github_owner`, `github_repository` y `github_subject_prefix` salen de `GITHUB_REPO` y de `gh api repos/<repo>/actions/oidc/customization/sub` |
 | Estado de `infra/uc/` | En S3, clave `uc/terraform.tfstate`. El paso 10 migra una vez el estado local y deja un respaldo `terraform.tfstate.local.*` |
-| URL del workspace | Por `terraform output`: `scripts/workspace_env.sh` la arma para `bundle.sh` y `t1_logs.sh` |
+| URL del workspace | Por `terraform output`: `scripts/workspace_env.sh` la arma para `bundle.sh` |
 | SSM con SSO | `${aws:username}` no existe con un rol: `SsmMisSesiones` (en `iac-smartestate-inference.json`) usa `ssm:resourceTag/aws:ssmmessages:session-id = ${aws:userid}`, lo que recomienda AWS |
 | `production.json` | Solo lo escribe el workflow `Inference`, y solo si el despliegue quedó sano. El setup elige la corrida y se la pasa |
 | Imagen fuera de ECR | `inference-destroy` borra ECR; el workflow `Inference` manual reconstruye la imagen desde `main` si falta |

@@ -53,7 +53,7 @@ RAW_ATTRIBUTES_COLUMNS = [
     "building_status", "floor_material",
 ]
 
-# 18 of 22. Dropped: Settlement, Region, Corridor, Address (EDA.md, Appendix).
+# 18 of 22. Dropped: Settlement, Region, Corridor, Address.
 SPOTS_FIELDS = [
     Field("Spot ID", "spot_id", LongType(), "number", nullable=False),
     Field("Spot Sector ID", "sector_id", IntegerType(), "number"),

@@ -80,7 +80,7 @@ sequenceDiagram
         ME->>ME: filtros 1 y 2 con el GeoIndex
         ME->>FSOn: lee los candidatos (BatchGetItem)
         FSOn-->>ME: sus 7 columnas
-        ME->>ME: 3A similitud, 3B precio, 3C diversidad
+        ME->>ME: filtros 3A similitud, 3B precio y 3C diversidad
         Note over ME: responde run_id y spot_ids
     end
     ME->>LG: una línea JSON del request
@@ -89,7 +89,59 @@ sequenceDiagram
 
 ## 4. Pipeline de Inferencia
 
-### 4.1. Cómo está construido el pipeline
+### 4.1. Lógica de filtrado
+
+Cada clic responde a una pregunta: ¿qué otros inmuebles le mostramos a quien miró este? Los filtros 1 y 2
+descartan lo que no sirve. Los filtros 3A, 3B y 3C no descartan: ordenan lo que quedó. El problema de negocio
+está en `README.md` §1.
+
+```
+inventario → Filtro 1 (zona) → Filtro 2 (sector y modalidad) → hasta 300 candidatos
+           → Filtro 3A (similitud) → Filtro 3B (precio) → Filtro 3C (diversidad) → top N
+```
+
+**Filtro 1 · Zona**
+- **Qué:** deja solo los inmuebles cercanos al clic.
+- **Por qué:** un inmueble a 80 km no es una recomendación, es ruido.
+- **Cómo:** busca a 5 km. Si junta menos de 50, abre a 10 km y luego a 15 km, sin pasar de ahí. Se queda con
+  los 300 más cercanos. Si a 15 km hay menos de 50, sigue con los que haya, aunque sean 3.
+
+**Filtro 2 · Sector y modalidad**
+- **Qué:** deja solo los del mismo sector (industrial, oficina, retail o terreno) que compartan al menos una
+  modalidad (renta o venta).
+- **Por qué:** quien busca naves no quiere oficinas, y un lead de renta no vale nada frente a un inmueble solo
+  en venta.
+- **Cómo:** compara `sector_id` y `modality_mask`. Un inmueble en renta y venta compite con uno solo en renta.
+
+Los filtros 1 y 2 corren juntos, en memoria, en una sola búsqueda del GeoIndex (un BallTree con distancia
+haversine). Solo entran al GeoIndex los candidatos: nunca un `Complex` (un edificio que agrupa inmuebles) ni
+los outliers de precio o área. Si nada pasa, la respuesta va vacía: no se rellena con inmuebles lejanos o de
+otro sector.
+
+**Filtro 3A · Similitud**
+- **Qué:** mide qué tan parecido es cada candidato al clic (`sim`, de 0 a 1).
+- **Por qué:** todos los candidatos son válidos. Ahora la pregunta es cuál se parece más.
+- **Cómo:** coseno entre los datos físicos (`tab_vector`) y entre los textos (`nlp_vector`), pesados 0.6 y
+  0.4. Si a uno de los dos le falta una señal, se usa la otra. Terreno no tiene datos físicos: usa solo el texto.
+
+**Filtro 3B · Precio**
+- **Qué:** entre parecidos, baja a los más caros y sube un poco a los más baratos.
+- **Por qué:** a igual parecido, el más barato le sirve más al usuario. Pero el precio no debe voltear el
+  orden entre uno relevante y uno que no lo es.
+- **Cómo:** `r` = precio por m² del candidato ÷ precio por m² del clic, en la modalidad que comparten. `r`
+  se convierte en un factor `f(r)` entre 0.7 y 1.1, plano desde `r` = 0.5 hacia abajo y desde `r` = 2 hacia
+  arriba (un -60% no es ganga, es que no es comparable). Sin precio comparable, `f(r)` = 1. Puntaje: `sim × f(r)`.
+
+**Filtro 3C · Diversidad**
+- **Qué:** evita que el top N sean clones.
+- **Por qué:** diez inmuebles casi iguales no le dan opciones al usuario.
+- **Cómo:** arma el top N de uno en uno. Cada vez que entra un inmueble de un grupo (`cluster_id`, del
+  K-means del entrenamiento), el puntaje del resto de ese grupo se multiplica por 0.85.
+
+Los valores (radios, mínimos, topes, pesos, `f(r)` y 0.85) son iniciales, por calibrar. Los de 3A a 3C viven en
+`config/reranker_params.yml`. Los del filtro 1, en `src/inference/recommender.py`.
+
+### 4.2. Cómo está construido el pipeline
 
 La palabra "pipeline" se usa en **dos niveles distintos**:
 
@@ -120,22 +172,22 @@ La palabra "pipeline" se usa en **dos niveles distintos**:
 - El K-means no corre aquí. Su resultado, el `cluster_id`, ya viene en DynamoDB (AWS).
 - La clase `GeoIndex` (`src/common/geo_index.py`) está en la imagen: joblib la necesita para abrir el archivo.
 
-### 4.2. Arranque
+### 4.3. Arranque
 
 1. Lee de S3 (AWS) `geo_index.joblib` y `reranker_params.json` de la corrida indicada (`RUN_ID`).
 2. Prepara la lectura de `spots_fs_online_<run_id>` (DynamoDB (AWS)), con el instance profile de la EC2 (AWS), sin llaves en la imagen.
 3. Recién entonces `/health` responde 200. Antes, la API responde 503.
 
-### 4.3. Cada clic
+### 4.4. Cada clic
 
 `GET /recommendations/{spot_id}?n=10` (`n` de 1 a 50), por la Elastic IP (AWS) y el puerto 8000:
 
 1. **Lectura del clickeado** (1 lectura a DynamoDB (AWS)): trae de una vez las 8 columnas que usa la cascada (ubicación, tipo, modalidad, vectores y precios). Si no existe, responde 404.
-2. **Filtros 1 y 2** (en memoria, sin leer la base): el GeoIndex busca candidatos a 5 km y abre a 10 y 15 km hasta juntar 50 del mismo tipo de inmueble y con modalidad compartida. Se queda con los 300 más cercanos, sin el propio clic.
+2. **Filtros 1 y 2** (en memoria, sin leer la base): el GeoIndex deja los inmuebles cercanos, del mismo sector y con modalidad compartida. Máximo 300, sin el propio clic (§4.1).
 3. **Lectura de candidatos** (DynamoDB (AWS), en tandas de 100 en paralelo): trae solo las 7 columnas que usa la cascada.
-4. **3A · Similitud:** qué tan parecidos son, por sus datos físicos y por su texto (*coseno*: más alto, más parecido).
-5. **3B · Precio:** entre parecidos, baja a los más caros y sube un poco a los más baratos, dentro de un tope.
-6. **3C · Diversidad:** arma el top N de uno en uno, castigando repetir grupo (`cluster_id`) para que no salgan clones.
+4. **Filtro 3A · Similitud:** qué tan parecidos son, por sus datos físicos y por su texto (*coseno*: más alto, más parecido).
+5. **Filtro 3B · Precio:** entre parecidos, baja a los más caros y sube un poco a los más baratos, dentro de un tope.
+6. **Filtro 3C · Diversidad:** arma el top N de uno en uno, castigando repetir grupo (`cluster_id`) para que no salgan clones.
 7. **Respuesta:** `{"run_id": ..., "spot_ids": [...]}`. Puede traer menos de N, o ninguno.
 8. **Log:** una línea JSON en `/smartestate/inference` (CloudWatch Logs (AWS)).
 

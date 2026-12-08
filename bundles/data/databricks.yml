@@ -21,7 +21,6 @@ sync:
   # Relativos a esta carpeta, no a la raíz del repo. La CLI (v1.17) avisa "does not match any
   # files", pero excluyen bien: verificado con `bundle sync --dry-run` (2026-09-29).
   exclude:
-    - ../../src/analysis/**
     - ../../src/**/*.md
 
 variables:

@@ -42,7 +42,7 @@ RERANKER_PARAMS = Path(__file__).resolve().parents[2] / "config" / "reranker_par
 LOCAL_DIR = Path("/local_disk0/smartestate/modeling")
 BENCHMARK_PATH = "benchmark/benchmark.csv"  # under ref/, uploaded by hand (docs/monitorizacion.md)
 
-# Spark's default is 200, for a table of ~2,500 rows (data_pipeline.md). Set per task, as T1 does.
+# Spark's default is 200, for a table of ~2,500 rows. Set per task, as T1 does.
 SHUFFLE_PARTITIONS = 8
 
 

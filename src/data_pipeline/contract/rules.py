@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-# Same box as src/analysis/eda.py. Copied, not imported: data_pipeline does not depend on analysis.
+# Bounding box of Mexico.
 BBOX_MEXICO = {"lat_min": 14.0, "lat_max": 33.0, "lon_min": -118.5, "lon_max": -86.0}
 
 # Observed codes. 13 is mapped to 12 (Retail) in silver, not here.

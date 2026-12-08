@@ -10,7 +10,7 @@ ss/
 .terraform/
 terraform.tfvars
 
-# Python / Jupyter
+# Python
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
@@ -41,8 +41,6 @@ monitor.md
 # Logs de corridas descargados localmente: no se versionan
 /logs/
 
-# Bitácora local de las corridas: no se versiona
-/data_pipeline.md
 
 # Resultados de la prueba de carga
 /tests/performance/results/

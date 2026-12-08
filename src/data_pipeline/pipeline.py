@@ -38,7 +38,7 @@ logger = logging.getLogger(__name__)
 
 SBERT_LOCAL_DIR = Path("/local_disk0/smartestate/sbert")
 
-# Spark's default is 200: ~12 rows per partition here, and each one is a task to prepare (data_pipeline.md).
+# Spark's default is 200: ~12 rows per partition here, and each one is a task to prepare.
 SHUFFLE_PARTITIONS = 8
 
 # The two raw files of each ingest_date folder and their expected columns.
@@ -59,7 +59,7 @@ def run(spark: SparkSession, args: argparse.Namespace) -> DataPipelineResult:
 
     # Each block ends in an action, so its time is the stage's own work and not the next one's (lazy Spark).
     # localCheckpoint, not cache: it stores the rows and drops the query plan. A task reading a cache still
-    # carries that plan, which costs ~1.5 s per task on Databricks (data_pipeline.md).
+    # carries that plan, which costs ~1.5 s per task on Databricks.
     with stage("ingestion"):
         raw = {name: ingestion.extract(spark, f"{folder}/{name}", columns) for name, columns in RAW_FILES.items()}
         ingested = ingestion.transform(raw["data.csv"], raw["data_at.csv"])

@@ -165,7 +165,7 @@ def load_encoder(model_dir: Path) -> Encoder:
     import torch  # heavy imports, only where they run
     from sentence_transformers import SentenceTransformer
 
-    # torch's default (physical cores) on purpose: using every vCPU was slower, 7.8 vs 9.1 texts/s (data_pipeline.md).
+    # torch's default (physical cores) on purpose: using every vCPU was slower, 7.8 vs 9.1 texts/s.
     model = SentenceTransformer(str(model_dir), device="cpu")
     model.max_seq_length = SBERT_MAX_SEQ_LENGTH
     logger.info("sbert: torch %s, %d threads", torch.__version__, torch.get_num_threads())

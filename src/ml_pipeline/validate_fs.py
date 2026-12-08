@@ -34,7 +34,7 @@ EXPECTED_COLUMNS = (
     ("cluster_id", "int"),
 )
 
-# What the service reads to filter a candidate (docs/inferencia.md §4.3).
+# What the service reads to filter a candidate (docs/inferencia.md §4.4).
 CANDIDATE_REQUIRED = ("sector_id", "modality_mask", "latitude", "longitude")
 
 

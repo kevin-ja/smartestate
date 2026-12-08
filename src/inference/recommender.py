@@ -1,5 +1,5 @@
 """
-Recommendation cascade of one click, with no I/O (docs/inferencia.md §4.3):
+Recommendation cascade of one click, with no I/O (docs/inferencia.md §4.4):
 
     clicked spot -> Filters 1 + 2 (GeoIndex, widening radius) -> 3A similarity -> 3B price -> 3C diversity -> top N
 """

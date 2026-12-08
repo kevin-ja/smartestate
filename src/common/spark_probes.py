@@ -1,7 +1,7 @@
 """
 Controlled Spark experiments, run after T1 has written everything (--spark-probes true).
 
-T1 lost ~26 min preparing tasks (data_pipeline.md). Each probe changes one factor, so comparing their
+T1 lost ~26 min preparing tasks. Each probe changes one factor, so comparing their
 per-task preparation time tells which factor costs it:
 
     plain_8 vs plain_200        number of tasks, with no cache and no shuffle
@@ -9,7 +9,7 @@ per-task preparation time tells which factor costs it:
     cache_200_read vs lineage_200_read  a large query plan behind the cache
     lineage_8_read              the same cached data, split as T1 now splits it
 
-Each probe is one Spark job labelled with its stage name, so scripts/t1_spark_watch.py can read its
+Each probe is one Spark job labelled with its stage name, so the Spark UI shows its
 metrics. A probe that fails is logged and ignored: by this point T1 has already finished its work.
 """
 

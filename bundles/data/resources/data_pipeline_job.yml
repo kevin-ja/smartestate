@@ -27,7 +27,7 @@ resources:
       parameters:
         - name: ingest_date
           default: "{{job.start_time.iso_date}}"
-        # Experimentos de diagnóstico al final de T1 (data_pipeline.md). Agregan ~1,5 min.
+        # Experimentos de diagnóstico al final de T1. Agregan ~1,5 min.
         - name: spark_probes
           default: "false"
 

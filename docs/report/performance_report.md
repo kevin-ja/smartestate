@@ -112,7 +112,7 @@ hoy:  clic → DynamoDB (300 ítems, ~6 MB) → parsear vectores → re-ranking 
 ```
 
 - Costo para 1.000 usuarios: **~30–130 USD/mes**.
-- Cambia `docs/inferencia.md` §4.3: DynamoDB sale del camino del clic.
+- Cambia `docs/inferencia.md` §4.4: DynamoDB sale del camino del clic.
 - Un aviso nuevo tiene recomendaciones desde la corrida siguiente, igual que hoy.
 
 **Plan B:** caché en memoria en la API. Cada candidato se lee una vez de DynamoDB, y como el `run_id` es
